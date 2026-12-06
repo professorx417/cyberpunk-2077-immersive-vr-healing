@@ -9,11 +9,17 @@ with an off-hand grip at the center of the chest:
 All three share the game's one heal count. A failure (no charges, or the game refusing) buzzes on
 the trigger pull.
 
-**Status: steps 1-2, real healing.** A successful gesture heals with the game's own heal request,
-switching healing items on the VR port's weapon wheel no longer spends a charge, and the off-hand
-trigger doesn't aim while a healing item is out or the Blood Pump is primed. Not done yet: nothing is
-shown in the hand, no buzz, no chest display. Pass 1 (commit
-`2377e7b`) was a logging-only run.
+**Status: steps 1-4, real healing with the item in the hand.** A successful gesture heals with the
+game's own heal action, switching healing items on the VR port's weapon wheel no longer spends a
+charge, and the off-hand trigger doesn't aim while a healing item is out or the Blood Pump is primed.
+The equipped MaxDoc or Bounce Back is shown in the off hand: the real item, put in the `WeaponLeft`
+slot (`Hold.reds`) and placed in the palm where the game's heal animation holds it, with finger poses
+from that animation (thumb extended = not pressed, thumb down = pressed). Not done yet: no buzz, no
+chest display, no left-handed mirroring. Pass 1 (commit `2377e7b`) was a logging-only run.
+
+**VR port setting:** the launcher's **"Weapon plane"** box must be **unticked**
+(`xr_weapon_plane_as_scene=1` in `cyberpunkvrport\config\vrport.ini`, the port's default). With it
+ticked, the Bounce Back is drawn see-through: the hand shows through it (tested 2026-12-06).
 
 - **Prefix:** `ImmersiveHealing` (CET mod folder, redscript module, added fields and methods `m_ih...` / `IH...`,
   log lines)

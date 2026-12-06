@@ -27,6 +27,8 @@ local NAMES = {
     'VRBodyBonePos',
     'VRBoneSnapCount', 'VRBoneModelPos', 'SetVRDiagCapture',
     'SetVRLeftTriggerBlock',
+    'VRAttachToSlot', 'VRDetachFromSlot',
+    'VRReloadFingerSet', 'VRReloadFingerBlend', 'VRReloadFingerApply', 'VRReloadFingerClear',
     'VRViewWorldPos', 'VRViewWorldRot',
     'VRWorldToModel',
     'VRHandHolds',

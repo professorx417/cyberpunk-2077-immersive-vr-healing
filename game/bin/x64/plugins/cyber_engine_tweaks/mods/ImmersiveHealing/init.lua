@@ -3,7 +3,9 @@
 -- STATUS: STEPS 1-2 (2026-12-06). A gesture's trigger pull really heals (modules\heal.lua with
 -- r6\scripts\ImmersiveHealing\Heal.reds), switching healing items on the VR port's weapon wheel no longer
 -- spends a charge (Heal.reds), and the off-hand trigger doesn't aim while a healing item is out or the Blood
--- Pump is primed (modules\gestures.lua, applyBlock). Nothing is spawned and nothing buzzes yet. Pass 1 (2026-12-05 to 06, commit 2377e7b) was logging only; these still log:
+-- Pump is primed (modules\gestures.lua, applyBlock). STEPS 3-4 (testing): the inhaler or injector is shown in the
+-- off hand while it's out (modules\item.lua), with the game's own grip from its heal animations, "press" while the
+-- trigger is held (modules\hand.lua, modules\poses.lua). Nothing buzzes yet. Pass 1 (2026-12-05 to 06, commit 2377e7b) was logging only; these still log:
 --   modules\vrport.lua       which VR port functions are there (port 0.2.7)
 --   modules\heal_data.lua    the heal count, the charge pool and its refill, the equipped healing item
 --                            and its timings, and whether the game would refuse a heal right now
@@ -43,7 +45,7 @@ do
         live:write(os.date('%H:%M:%S'), string.format(' %9.3f ', os.clock()), table.concat(parts, ' '), '\n')
         live:flush()
     end
-    print('[ImmersiveHealing] live log started (steps 1-2: real heals; wheel switch no longer heals; aim blocked while a heal is out)')
+    print('[ImmersiveHealing] live log started (steps 1-4: real heals; wheel switch no longer heals; aim blocked; item in the hand; grip poses)')
 end
 
 local Log = require('modules/log')

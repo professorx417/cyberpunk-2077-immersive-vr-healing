@@ -1,7 +1,8 @@
 -- The off hand's healing gestures. Detected and logged since pass 1 (2026-12-05); since step 1 (2026-12-06) a
 -- successful trigger REALLY heals, through the game's own request (modules\heal.lua). Since step 2 the off-hand
--- trigger doesn't aim while an item is out or the pump primed (applyBlock, at the end). Still not done: no item is
--- shown in the hand (3), no finger pose (4), no buzz (5), no display (6).
+-- trigger doesn't aim while an item is out or the pump primed (applyBlock, at the end). Since step 3 the item is
+-- shown in the off hand while it's out (modules\item.lua), and since step 4 the hand takes the game's own grip for it,
+-- "press" while the trigger is held (applyPose). Still not done: no buzz (5), no display (6).
 --
 -- The agreed design (memory note immersive-healing-research; RESEARCH.md "The design so far"):
 --   * The off hand takes everything at the CENTER OF THE CHEST, the same for both hands and every belt.
@@ -30,6 +31,12 @@ local HealData = require('modules/heal_data')
 local Body = require('modules/body')
 local Skeleton = require('modules/skeleton')
 local Heal = require('modules/heal')
+-- How the item is shown in the hand: 'slot' = the real item put in the hand slot, drawn with the arms (option C,
+-- modules\held.lua, 2026-12-06); 'spawn' = a spawned copy attached to the hand (modules\item.lua; the hand showed
+-- through it). Both have the same functions.
+local ITEM_MODE = 'slot'
+local Item = ITEM_MODE == 'slot' and require('modules/held') or require('modules/item')
+local Hand = require('modules/hand')
 
 local G = {}
 
@@ -230,8 +237,9 @@ local function step(player, delta)
                 Log.info('gestures', '-> BLOOD PUMP PRIMED (would buzz); waiting for the trigger or the hand moving away')
             elseif kind == 'inhaler' or kind == 'injector' then
                 s.phase, s.kind, s.base, s.away, s.armed = 'holding', kind, chest, false, false
-                Log.info('gestures', '-> TAKE OUT %s (would show it in the hand with charges=%s); taken at chest=%s m',
+                Log.info('gestures', '-> TAKE OUT %s (charges=%s); taken at chest=%s m',
                     kind, now and tostring(now.charges) or '?', d(chest))
+                Item.show(player, kind, item and item.name or '', off)
             else
                 Log.info('gestures', '-> at the chest, but no healing item to take (kind=%s)', kind)
             end
@@ -240,6 +248,7 @@ local function step(player, delta)
 
     if s.phase == 'holding' and gripUp then
         Log.info('gestures', 'GRIP UP: %s goes back (chest=%s m)', s.kind, d(chest))
+        Item.hide('grip let go')
         s.phase, s.kind, s.base, s.away, s.armed = 'idle', nil, nil, false, false
     end
 
@@ -321,9 +330,23 @@ local function applyBlock()
     blocking = want
 end
 
+-- STEP 4 (2026-12-06): while an item is out, the off hand takes the game's own grip for it (modules\hand.lua,
+-- modules\poses.lua): "hold", or "press" while the off-hand trigger is held. The item sits where that pose holds it.
+local function applyPose()
+    if s.phase == 'holding' and (s.kind == 'inhaler' or s.kind == 'injector') then
+        local off = s.leftHanded and 1 or 0
+        local pose = Hand.apply(s.kind, s.trigger and 'press' or 'hold', off)
+        if pose then Item.setPlace(pose.item) end
+    else
+        Hand.release()
+    end
+end
+
 function G.update(player, delta)
     step(player, delta)
     applyBlock()
+    applyPose()
+    Item.update(player, delta)
 end
 
 -- A new player (a save loaded): nothing is out or primed, so nothing stays blocked.
@@ -331,6 +354,8 @@ function G.reset()
     s.phase, s.kind, s.base, s.away, s.armed = 'idle', nil, nil, false, false
     s.grip, s.trigger = false, false
     blocking = false
+    Item.reset()
+    Hand.reset()
 end
 
 return G
