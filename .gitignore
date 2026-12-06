@@ -1,0 +1,5 @@
+# Files the game and its frameworks write into a mod's folder at runtime.
+# They appear here because the folder is linked into the game.
+db.sqlite3
+*.log
+*-status.json
