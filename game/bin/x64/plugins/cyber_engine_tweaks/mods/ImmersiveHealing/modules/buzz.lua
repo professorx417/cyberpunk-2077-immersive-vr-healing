@@ -25,6 +25,7 @@
 
 local Log = require('modules/log')
 local VRPort = require('modules/vrport')
+local Settings = require('modules/settings')
 
 local B = {}
 
@@ -49,6 +50,10 @@ function B.play(what, off)
     local kind = KIND[what]
     if not kind then return end
     pending = nil
+    if not Settings.get().buzzOn then                -- Mod Settings: "Vibration hints" off
+        Log.info('buzz', '%s (off in the settings)', what)
+        return
+    end
     local ok = play(kind, off)
     if what == 'failure' then pending = { at = FAIL_GAP, off = off } end
     Log.info('buzz', '%s (port kind %d, %s hand)%s', what, kind, off == 1 and 'right' or 'left',

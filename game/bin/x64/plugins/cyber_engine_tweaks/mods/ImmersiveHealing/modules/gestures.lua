@@ -43,12 +43,15 @@ local ITEM_MODE = 'slot'
 local Item = ITEM_MODE == 'slot' and require('modules/held') or require('modules/item')
 local Hand = require('modules/hand')
 local Buzz = require('modules/buzz')
+local Settings = require('modules/settings')
 
 local G = {}
 
 -- Run 4: from the new chest point. Run 3's chest holds all fell within 0.03-0.10 m of it (the gun hold the
 -- farthest, 0.10); the nearest mouth hold (looking down) was 0.14 m away. So 0.12 takes every chest hold and
 -- none of the mouth ones. (Runs 2-3: 0.30 from the avatar's chest bone, which never fit.)
+-- CHEST_GRAB, MOUTH_NEAR and AWAY are the defaults; since 2026-12-06 they come from the Mod Settings menu
+-- (modules\settings.lua: chestReach, mouthReach, pullAway), copied in at the start of every step().
 local CHEST_GRAB = 0.12      -- m, palm to the chest point, to grab (take out an item / take hold of the pump)
 local PUMP_LET_GO = 0.05     -- m beyond CHEST_GRAB before a grabbed Blood Pump lets go
 local MOUTH_BELOW = 0.09     -- m below the view position (the port's eating rule)
@@ -164,6 +167,8 @@ end
 
 local function step(player, delta)
     s.t = s.t + (tonumber(delta) or 0)
+    local cfg = Settings.get()
+    CHEST_GRAB, MOUTH_NEAR, AWAY = cfg.chestReach, cfg.mouthReach, cfg.pullAway
 
     local lefty = VRPort.leftHanded()
     if lefty ~= s.leftHanded then

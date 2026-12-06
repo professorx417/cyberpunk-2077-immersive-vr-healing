@@ -58,6 +58,10 @@ local PUMP_SCALE = 0.7
 -- Which side of the hand (vr-world-ui's gunSide, Inside / Outside): 'inside' = toward the other hand (right of a
 -- left hand), 'outside' = away from it. First run 2026-12-06 used outside; the user wants to try inside.
 local SIDE = 'inside'
+-- SCALE, GAP, PUMP_AHEAD, PUMP_UP, PUMP_SCALE and SIDE are the defaults; since 2026-12-06 they come from the Mod
+-- Settings menu (modules\settings.lua: handScale, handGap, pumpAhead, pumpUp, pumpScale, handInside), copied in at
+-- the start of every update(). "Show the panel" (panelOn) off hides it.
+local Settings = require('modules/settings')
 local SHOW_WITHIN, HIDE_BEYOND = 1.1, 1.2   -- screen units (1 = the view's edge), as vr-world-ui's readouts
 
 -- The colours are made when the panel is built, not when this file loads: the game's types (HDRColor, Vector2, ...)
@@ -354,6 +358,13 @@ function P.update(player, off, snap, stage)
         hide('nothing out')
         return
     end
+    local cfg = Settings.get()
+    if not cfg.panelOn then
+        hide('off in the settings')
+        return
+    end
+    SCALE, GAP, SIDE = cfg.handScale, cfg.handGap, cfg.handInside and 'inside' or 'outside'
+    PUMP_AHEAD, PUMP_UP, PUMP_SCALE = cfg.pumpAhead, cfg.pumpUp, cfg.pumpScale
     if s.failed then return end
     if not s.root then
         local ok, built = pcall(build)

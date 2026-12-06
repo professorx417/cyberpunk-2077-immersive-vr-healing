@@ -57,6 +57,7 @@ local Skeleton = require('modules/skeleton')
 local Heal = require('modules/heal')
 local Amount = require('modules/heal_amount')
 local Panel = require('modules/panel')
+local Settings = require('modules/settings')
 
 local started = false   -- the first frame with a player has run its checks
 
@@ -84,7 +85,10 @@ registerForEvent('onUpdate', function(delta)
         Gestures.reset()
         Amount.reset()
         Panel.reset()
+        Settings.reset()
     end
+    -- The player's Mod Settings choices first, so every step below uses this frame's values.
+    Log.guard('settings', Settings.update, delta)
     Log.guard('heal_data', HealData.update, player, delta)
     Log.guard('heal', Heal.update, player)
     Log.guard('gestures', Gestures.update, player, delta)

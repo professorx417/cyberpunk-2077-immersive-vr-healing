@@ -14,6 +14,7 @@
 
 local VRPort = require('modules/vrport')
 local Log = require('modules/log')
+local Settings = require('modules/settings')
 
 local B = {}
 
@@ -96,10 +97,13 @@ function B.chestPoint(frame)
         frame.o[2] - ef * frame.f[2] - eu * frame.u[2],
         frame.o[3] - ef * frame.f[3] - eu * frame.u[3],
     }
+    -- The player's own nudge from the Mod Settings menu (chestForward, chestUp; 0 by default).
+    local cfg = Settings.get()
+    local cf, cu = CHEST_F + cfg.chestForward, CHEST_U + cfg.chestUp
     local chest = {
-        pivot[1] + CHEST_F * frame.f[1] + CHEST_R * frame.r[1] + CHEST_U * frame.u[1],
-        pivot[2] + CHEST_F * frame.f[2] + CHEST_R * frame.r[2] + CHEST_U * frame.u[2],
-        pivot[3] + CHEST_F * frame.f[3] + CHEST_R * frame.r[3] + CHEST_U * frame.u[3],
+        pivot[1] + cf * frame.f[1] + CHEST_R * frame.r[1] + cu * frame.u[1],
+        pivot[2] + cf * frame.f[2] + CHEST_R * frame.r[2] + cu * frame.u[2],
+        pivot[3] + cf * frame.f[3] + CHEST_R * frame.r[3] + cu * frame.u[3],
     }
     return chest, pivot, frame
 end
