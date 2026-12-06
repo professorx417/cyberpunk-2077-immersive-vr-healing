@@ -13,7 +13,7 @@ Bounce Back), a solid thump when the heal works (all three). A failure (no charg
 refusing) is two strong knocks, on the trigger pull. The MaxDoc's trigger away from the mouth is a
 check: one tap if it's ready, the two knocks if it would fail.
 
-**Status: steps 1-5 done, step 6 started.** A successful gesture heals with the game's own heal action,
+**Status: steps 1-6 done; works on VR port 0.2.8 (tested 2026-12-06).** A successful gesture heals with the game's own heal action,
 switching healing items on the VR port's weapon wheel no longer spends a charge, and the off-hand
 trigger doesn't aim while a healing item is out or the Blood Pump is grabbed. The equipped MaxDoc or
 Bounce Back is shown in the off hand: the real item, put in the `WeaponLeft` slot (`Hold.reds`) and
@@ -21,9 +21,10 @@ placed in the palm where the game's heal animation holds it, with finger poses f
 (thumb extended = not pressed, thumb down = pressed). Step 5, the buzzes (`modules\buzz.lua`), is done
 and tested. Step 6, the display (`modules\panel.lua`, drawn from Lua): a panel in the game's own style
 shows the item's name and the charges, beside the hand on its inside for the MaxDoc and Bounce Back,
-in front of the chest for the Blood Pump (tested 2026-12-06). Still to add to it: the live heal amounts
-(found: `modules\heal_amount.lua`, `RESEARCH.md`), the time to the next charge and a stage hint. Not done
-yet: left-handed mirroring. Pass 1 (commit `2377e7b`) was a logging-only run.
+in front of the chest for the Blood Pump, with the live heal amounts, the time to the next charge and a
+stage hint with the game's trigger icon (tested 2026-12-06). A Mod Settings page (`Settings.reds`,
+`modules\settings.lua`) sets the vibration, the grab and use reaches, and the panel's size and place.
+Not done yet: left-handed mirroring, and a setting to switch off the d-pad heal. Pass 1 (commit `2377e7b`) was a logging-only run.
 
 **VR port setting:** the launcher's **"Weapon plane"** box must be **unticked**
 (`xr_weapon_plane_as_scene=1` in `cyberpunkvrport\config\vrport.ini`, the port's default). With it
@@ -37,7 +38,7 @@ ticked, the Bounce Back is drawn see-through: the hand shows through it (tested 
     launch: one redscript error disables every script mod.
   - Check the Lua too with `tools\lint-lua.ps1` (syntax errors; `-Warnings` for more). It uses the Lua
     language server from VS Code's Lua extension.
-- **Needs:** Cyber Engine Tweaks, redscript, and the Cyberpunk VR Port 0.2.7 for the hand, head and
+- **Needs:** Cyber Engine Tweaks, redscript, and the Cyberpunk VR Port 0.2.7 or later (tested on 0.2.8) for the hand, head and
   controller functions. The mod logs which port functions are missing and keeps running without them.
 
 This folder is the only place the mod's files are edited; the game folder only links to them.
