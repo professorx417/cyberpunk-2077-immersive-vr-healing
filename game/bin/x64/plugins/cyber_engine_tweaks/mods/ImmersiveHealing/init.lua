@@ -55,11 +55,14 @@ local GameEvents = require('modules/game_events')
 local Gestures = require('modules/gestures')
 local Skeleton = require('modules/skeleton')
 local Heal = require('modules/heal')
+local Amount = require('modules/heal_amount')
+local Panel = require('modules/panel')
 
 local started = false   -- the first frame with a player has run its checks
 
 registerForEvent('onInit', function()
     GameEvents.init()
+    Panel.init()
     Log.info('init', 'loaded; waiting for a player')
 end)
 
@@ -79,10 +82,18 @@ registerForEvent('onUpdate', function(delta)
         Skeleton.reset()
         Heal.reset()
         Gestures.reset()
+        Amount.reset()
+        Panel.reset()
     end
     Log.guard('heal_data', HealData.update, player, delta)
     Log.guard('heal', Heal.update, player)
     Log.guard('gestures', Gestures.update, player, delta)
+    -- Research for the display (2026-12-06): the equipped item's TweakDB records and each heal's real amount.
+    local snap = HealData.snapshot()
+    Log.guard('amount', Amount.itemChanged, snap and snap.item and snap.item.name)
+    Log.guard('amount', Amount.update, player, delta)
+    -- Step 6, first try: the item's name and charges on a panel beside the off hand while a heal is out.
+    Log.guard('panel', Panel.update, player, Gestures.panelHand(), snap)
 end)
 
 registerForEvent('onShutdown', function()

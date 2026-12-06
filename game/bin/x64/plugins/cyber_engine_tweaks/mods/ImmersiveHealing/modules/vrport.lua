@@ -34,6 +34,9 @@ local NAMES = {
     'VRHandHolds',
     'VRHolsterNear',
     'VRHapticEvent',       -- (kind, hands): one of the port's fixed buzzes; hands 1 = left, 2 = right (modules\buzz.lua)
+    -- World markers (modules\panel.lua; rust\crates\cvr-render\src\world_markers.rs): a world point on the HUD canvas
+    -- (x, y -1..1, y down; w 0 = can't draw now), and a HUD widget lifted to a world point's depth (w -1 hides it).
+    'VRWorldMarkerScreenPoint', 'VRWorldMarkerAnchor',
 }
 
 for _, name in ipairs(NAMES) do

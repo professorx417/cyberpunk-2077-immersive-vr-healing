@@ -7,18 +7,23 @@ grab is an off-hand grip at the center of the chest, which takes out the equippe
   it at least 20 cm away and pushing it back into the chest is the action;
 - the **Blood Pump** cyberware is grabbed the same way; its trigger is the prime and the action at once.
 
-All three share the game's one heal count. The off hand buzzes on each stage: a faint tick on the grab
-(all three), a light tap on the prime (MaxDoc, Bounce Back), a solid thump when the heal works (all
-three). A failure (no charges, or the game refusing) is two light taps, on the trigger pull. The
-MaxDoc's trigger away from the mouth is a check: one tap if it's ready, two if it would fail.
+All three share the game's one heal count, and all three are held only while the grip is held. The off
+hand buzzes on each stage: a sharp click on the grab (all three), a light tap on the prime (MaxDoc,
+Bounce Back), a solid thump when the heal works (all three). A failure (no charges, or the game
+refusing) is two strong knocks, on the trigger pull. The MaxDoc's trigger away from the mouth is a
+check: one tap if it's ready, the two knocks if it would fail.
 
-**Status: steps 1-4, real healing with the item in the hand.** A successful gesture heals with the
-game's own heal action, switching healing items on the VR port's weapon wheel no longer spends a
-charge, and the off-hand trigger doesn't aim while a healing item is out or the Blood Pump is primed.
-The equipped MaxDoc or Bounce Back is shown in the off hand: the real item, put in the `WeaponLeft`
-slot (`Hold.reds`) and placed in the palm where the game's heal animation holds it, with finger poses
-from that animation (thumb extended = not pressed, thumb down = pressed). Step 5, the buzzes
-(`modules\buzz.lua`), is done and tested (2026-12-06). Not done yet: no chest display, no left-handed mirroring. Pass 1 (commit `2377e7b`) was a logging-only run.
+**Status: steps 1-5 done, step 6 started.** A successful gesture heals with the game's own heal action,
+switching healing items on the VR port's weapon wheel no longer spends a charge, and the off-hand
+trigger doesn't aim while a healing item is out or the Blood Pump is grabbed. The equipped MaxDoc or
+Bounce Back is shown in the off hand: the real item, put in the `WeaponLeft` slot (`Hold.reds`) and
+placed in the palm where the game's heal animation holds it, with finger poses from that animation
+(thumb extended = not pressed, thumb down = pressed). Step 5, the buzzes (`modules\buzz.lua`), is done
+and tested. Step 6, the display (`modules\panel.lua`, drawn from Lua): a panel in the game's own style
+shows the item's name and the charges, beside the hand on its inside for the MaxDoc and Bounce Back,
+in front of the chest for the Blood Pump (tested 2026-12-06). Still to add to it: the live heal amounts
+(found: `modules\heal_amount.lua`, `RESEARCH.md`), the time to the next charge and a stage hint. Not done
+yet: left-handed mirroring. Pass 1 (commit `2377e7b`) was a logging-only run.
 
 **VR port setting:** the launcher's **"Weapon plane"** box must be **unticked**
 (`xr_weapon_plane_as_scene=1` in `cyberpunkvrport\config\vrport.ini`, the port's default). With it
@@ -30,6 +35,8 @@ ticked, the Bounce Back is drawn see-through: the hand shows through it (tested 
   - CET Lua at `game\bin\x64\plugins\cyber_engine_tweaks\mods\ImmersiveHealing\`
   - redscript at `game\r6\scripts\ImmersiveHealing\` (`Heal.reds`). Run `tools\lint.ps1` before every
     launch: one redscript error disables every script mod.
+  - Check the Lua too with `tools\lint-lua.ps1` (syntax errors; `-Warnings` for more). It uses the Lua
+    language server from VS Code's Lua extension.
 - **Needs:** Cyber Engine Tweaks, redscript, and the Cyberpunk VR Port 0.2.7 for the hand, head and
   controller functions. The mod logs which port functions are missing and keeps running without them.
 

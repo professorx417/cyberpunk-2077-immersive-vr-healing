@@ -23,6 +23,9 @@ local STATS = {
     'HealingItemsChargesRegenBegins', 'HealingItemsChargesRegenEnabled', 'HealingItemsChargesRegenEnds',
     'HealingItemsChargesRegenMult', 'HealingItemsChargesRegenRate',
     'HealingItemsEffectPercentBonus', 'HealingItemsRechargeDuration',
+    -- 2026-12-06, research for the display (modules\heal_amount.lua): the stats the item card reads from the
+    -- record (:2227-2229), here as the PLAYER's values, and the player's maximum health.
+    'InhalerBaseHealing', 'InjectorBaseHealing', 'InjectorBaseOverTheTimeHealing', 'Health',
 }
 
 local READ_EVERY = 0.25   -- seconds between reads

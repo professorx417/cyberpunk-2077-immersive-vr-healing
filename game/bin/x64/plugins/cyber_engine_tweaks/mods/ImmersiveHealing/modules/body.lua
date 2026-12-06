@@ -76,8 +76,12 @@ end
 --     pitched frame. From the pivot, every chest hold (standing, crouched, gun, looking down) lands near
 --     CHEST_FROM_PIVOT along the heading, within about 0.06 m.
 -- Head roll is ignored. Fitted from two looking-down holds only: a first estimate, to be checked by run 4's holds.
+-- CHECKED 2026-12-06 against all 98 logged chest grips (within 0.2 m): the pitch handling holds (no growing error
+-- looking down), but every pitch band had the palm about 0.04 m FORWARD and 0.05 m ABOVE the point (-30..-50 deg:
+-- f +0.065 u +0.037; -10..-30: f +0.041 u +0.073; level: f +0.030 u +0.056), and 10 grips missed the 0.12 limit.
+-- So the point moved forward 0.04 and up 0.055 (user OK): CHEST_F 0.06 -> 0.10, CHEST_U -0.19 -> -0.135.
 local PIVOT_FWD, PIVOT_UP = 0.024, 0.166
-local CHEST_F, CHEST_R, CHEST_U = 0.06, -0.02, -0.19
+local CHEST_F, CHEST_R, CHEST_U = 0.10, -0.02, -0.135
 
 -- The chest point in model space, with the pivot (for logging). nil when the head isn't valid.
 function B.chestPoint(frame)

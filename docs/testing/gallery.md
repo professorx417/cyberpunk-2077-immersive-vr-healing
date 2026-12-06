@@ -3,6 +3,23 @@
 VR captures taken during tests (the `.` / `...` shortcut), with what each shows. Images are in
 `C:\Modding\cp2077\.captures\` (not in this repository).
 
+## 2026-12-06, first panel test (name + charges beside the off hand, drawn from Lua)
+
+### 12:30:07 `vr-20261206-123007-133.jpg`
+- Bounce Back held in the left hand (thumb up, "hold"); log 12:29:59 "SHOWN beside the left hand: BOUNCE BACK MK.5,
+  3/3 (screen -1.02, 1.02; grid 3064 x 3080)".
+- **The panel draws**: left of the hand, at wrist height, the game's tooltip_side shape (notched corner top right,
+  stepped bottom right) in red with a dark fill; "BOUNCE BACK MK.5" in red caps, a big cyan "3", "/3" in red,
+  "CHARGES" small under it. Reads as the game's own UI.
+- Small at this distance: the name and "CHARGES" are hard to read; the panel sits a bit far left of the hand (the
+  12 cm gap plus the panel's own width).
+
+### 12:30:31 `vr-20261206-123031-895.jpg`
+- MaxDoc held in the left hand, arm out, thumb up (log 12:30:25 "SHOWN beside the left hand: MAXDOC MK.5, 3/3").
+- Same panel: "MAXDOC MK.5", cyan "3", "/3", "CHARGES", red notched frame. Sits left of the hand at about wrist
+  height, about a hand's width to the side; the name updated with the item.
+- Wrist HUD reads 295 (full health): heal amounts can't be measured until damaged.
+
 ## 2026-12-06, option C test (real item in WeaponLeft, RPl_Weapon) + thumb-swap poses
 
 ### 02:42:59 `vr-20261206-024259-734.jpg`

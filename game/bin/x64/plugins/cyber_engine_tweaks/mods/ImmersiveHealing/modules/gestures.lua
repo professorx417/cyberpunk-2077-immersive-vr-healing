@@ -13,7 +13,7 @@
 --                           chest included) -> pull >= 20 cm away and push back into the chest = action (heal on
 --                           contact); trigger let go before contact = cancel. (Changed by the user 2026-12-06:
 --                           the pull away is needed for the jab, not for the prime.)
---   * Blood Pump:           grab at chest (waits until the trigger, or until the hand moves away)
+--   * Blood Pump:           grab at chest (held while the grip is held and the hand stays near the chest)
 --                           -> trigger = prime and action at once (heal).
 --   * Buzzes: grab (same for all three), prime (MaxDoc, Bounce Back), success (same for all three).
 --   * Failure (no charges, or the game refuses) is signalled on the TRIGGER PULL, for all three.
@@ -342,6 +342,14 @@ local function step(player, delta)
         end
     end
 
+    -- The Blood Pump is held like the items (user, 2026-12-06): letting go of the grip lets go of it, and so does
+    -- moving the hand away. (Before, it stayed grabbed after the grip was let go, so a new squeeze at the chest found
+    -- it still grabbed and gave no grab tick.)
+    if s.phase == 'pump' and gripUp then
+        Log.info('gestures', 'BLOOD PUMP LET GO: grip let go (chest=%s m)', d(chest))
+        s.phase, s.kind = 'idle', nil
+    end
+
     if s.phase == 'pump' then
         if chest and chest > CHEST_GRAB + PUMP_LET_GO then
             Log.info('gestures', 'BLOOD PUMP LET GO: hand moved away (chest=%s m)', d(chest))
@@ -399,6 +407,12 @@ function G.update(player, delta)
     applyPose()
     Item.update(player, delta)
     Buzz.update(delta)
+end
+
+-- The off hand (0 left, 1 right) while a heal is out or the Blood Pump is grabbed, else nil (modules\panel.lua).
+function G.panelHand()
+    if s.phase == 'idle' then return nil end
+    return s.off
 end
 
 -- A new player (a save loaded): nothing is out or grabbed, so nothing stays blocked.
