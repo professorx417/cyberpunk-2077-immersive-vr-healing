@@ -1,5 +1,17 @@
--- STEP 6, FIRST TRY (2026-12-06): a panel of ours beside the off hand while a heal is out: the item's name and the
--- charges left. Only to prove we can draw it; the heal amounts and the stage hint come later.
+-- STEP 6 (2026-12-06): a panel of ours while a heal is out. First try (tested 12:30): the item's name and the charges.
+-- Second pass: the time to the next charge, how much it heals, and a hint for the next step with the game's own
+-- trigger icon. Rows, top to bottom:
+--   MAXDOC MK.5                         the item's name (red caps)
+--   3 /3  CHARGES  NEXT 0:18            charges (big cyan), the most, the time to the next one when not full
+--   +132 HEALTH                         the heal: instant, and over time (Bounce Back, Blood Pump)
+--   [LT] INHALE                         the next step; "EMPTY, NEXT IN 0:18" in red at 0 charges
+-- THE HEAL AMOUNTS (RESEARCH.md "The item card for heal items"): the instant heal is exactly the player's stat
+-- InhalerBaseHealing (MaxDoc, Blood Pump) or InjectorBaseHealing (Bounce Back), perks included (TweakDB walk:
+-- 1.0 x the stat on Self). Over time is a BEST GUESS: InjectorBaseOverTheTimeHealing per second (matched the measured
+-- rate) for 10 s (Bounce Back, Items.BonesMcCoy70Duration) or 6 s x CyberwareDurationBuff (Blood Pump,
+-- Items.BloodPumpBuffDuration; how that modifier combines is not confirmed).
+-- THE ICONS: the game's own controller icons, icons_durango.inkatlas (parts left_trigger, left_trigger_hold, ...;
+-- listed from C:\wkr\dialogui\json\icons_durango.inkatlas.json). The game has no grip icon.
 --
 -- HOW IT IS DRAWN (the vr-world-ui way, knowledge\vr-port.md "How to draw a HUD widget at a point in the world"):
 --   1. A layer of ours (an inkCanvas, anchor Fill) in the HUD WINDOW, beside the HUD's own root: the VR port only
@@ -25,9 +37,12 @@ local P = {}
 
 local FONT = 'base\\gameplay\\gui\\fonts\\raj\\raj.inkfontfamily'
 local ATLAS = 'base\\gameplay\\gui\\common\\shapes\\atlas_shapes_sync.inkatlas'
+local ICONS = 'base\\gameplay\\gui\\common\\input\\icons_durango.inkatlas'
 local LAYER_NAME = 'ImmersiveHealing_layer'
 
-local W, H = 470, 180          -- panel size, HUD canvas units, before SCALE
+local W, H = 540, 270          -- panel size, HUD canvas units, before SCALE
+local INJECTOR_SECONDS = 10    -- Items.BonesMcCoy70Duration (MaxDuration 10)
+local PUMP_SECONDS = 6         -- Items.BloodPumpBuffDuration (MaxDuration 6, then x CyberwareDurationBuff)
 local PAD = 26
 local SCALE = 0.5              -- vr-world-ui's readouts use 0.45 at the hand
 local SHAPE_SCALE = 2.0        -- the shape drawn at 1/2 size and scaled up: thicker line, bigger notch
@@ -62,8 +77,8 @@ local function margin(l, t) return inkMargin.new({ left = l, top = t, right = 0.
 local s = {
     captured = nil, capturedFrom = nil,      -- the HUD window (from the nameplate controller)
     window = nil, layer = nil, from = nil,
-    root = nil, name = nil, count = nil, most = nil,
-    hidden = true, shownItem = nil, lastWhy = nil, failed = false,
+    root = nil, name = nil, count = nil, most = nil, label = nil, heal = nil, icon = nil, hint = nil,
+    hidden = true, shownItem = nil, lastWhy = nil, failed = false, lastHint = nil,
 }
 
 local function try(fn, ...)
@@ -203,9 +218,43 @@ local function build()
     local label = text(column, 24, DIMRED, 'Medium')
     label:SetText('CHARGES')
 
+    -- The heal: instant and over time.
+    local heal = text(root, 30, RED, 'Medium')
+    heal:SetAnchor(inkEAnchor.TopLeft)
+    heal:SetMargin(margin(PAD, 166))
+
+    -- The next step: the game's trigger icon (when the step is a trigger) and a word or two.
+    local hintRow = inkHorizontalPanel.new()
+    hintRow:SetAnchor(inkEAnchor.TopLeft)
+    hintRow:SetMargin(margin(PAD, 208))
+    hintRow:SetFitToContent(true)
+    hintRow:SetInteractive(false)
+    hintRow:Reparent(root, -1)
+    local icon = nil
+    local okIcon, iconErr = pcall(function()
+        icon = inkImage.new()
+        icon:SetAtlasResource(ResRef.FromString(ICONS))
+        icon:SetTexturePart(CName.new('left_trigger'))
+        icon:SetFitToContent(false)
+        icon:SetSize(v2(40, 40))
+        icon:SetVAlign(inkEVerticalAlign.Center)
+        icon:SetMargin(margin(0, 0))
+        icon:SetTintColor(CYAN)
+        icon:SetInteractive(false)
+        icon:Reparent(hintRow, -1)
+    end)
+    if not okIcon then
+        Log.info('panel', 'the trigger icon did not load (%s): words only', tostring(iconErr))
+        icon = nil
+    end
+    local hint = text(hintRow, 30, CYAN, 'Semi-Bold')
+    hint:SetVAlign(inkEVerticalAlign.Center)
+    hint:SetMargin(margin(10, 0))
+
     s.window, s.layer, s.from = window, layer, from
     s.root, s.name, s.count, s.most = root, name, count, most
-    s.hidden, s.shownItem = true, nil
+    s.label, s.heal, s.icon, s.hint = label, heal, icon, hint
+    s.hidden, s.shownItem, s.lastHint = true, nil, nil
     Log.info('panel', 'built in the HUD window (%s), panel shape %s', from, okShape and 'tooltip_side' or 'plain')
     return true
 end
@@ -253,8 +302,54 @@ local function displayName(itemName)
     return string.upper(n)
 end
 
--- Every frame. off: the off hand while a heal is out (0 left, 1 right), nil otherwise; snap: HealData.snapshot().
-function P.update(player, off, snap)
+-- Seconds as m:ss.
+local function clock(sec)
+    sec = math.max(0, math.ceil(sec))
+    return string.format('%d:%02d', math.floor(sec / 60), sec % 60)
+end
+
+-- How much the equipped item heals, from the player's live stats (see the top of this file).
+local function healText(kind, stats)
+    if not stats then return '' end
+    local function n(x) return math.floor((tonumber(x) or 0) + 0.5) end
+    if kind == 'inhaler' then
+        return string.format('+%d HEALTH', n(stats.InhalerBaseHealing))
+    end
+    local perSec = n(stats.InjectorBaseOverTheTimeHealing)
+    local instant, seconds
+    if kind == 'injector' then
+        instant, seconds = n(stats.InjectorBaseHealing), INJECTOR_SECONDS
+    else
+        local buff = tonumber(stats.CyberwareDurationBuff) or 0
+        instant, seconds = n(stats.InhalerBaseHealing), PUMP_SECONDS * (buff > 0 and buff or 1)
+    end
+    if perSec <= 0 then return string.format('+%d HEALTH', instant) end
+    return string.format('+%d HEALTH   +%d/S FOR %d S', instant, perSec, n(seconds))
+end
+
+-- The next step: text, the trigger icon's part (nil = no icon), and whether it is the red "empty" line.
+local function hintFor(stage, charges, toNext, off)
+    if charges ~= nil and charges <= 0 then
+        return toNext and ('EMPTY   NEXT IN ' .. clock(toNext)) or 'EMPTY', nil, true
+    end
+    local trigger = off == 1 and 'right_trigger' or 'left_trigger'
+    local kind = stage and stage.kind
+    if kind == 'inhaler' then
+        if stage.primed then return 'INHALE', trigger end
+        return 'BRING IT TO YOUR MOUTH', nil
+    elseif kind == 'injector' then
+        if not stage.primed then return 'HOLD TO PRIME', trigger .. '_hold' end
+        if stage.away then return 'JAB INTO YOUR CHEST', nil end
+        return 'PULL AWAY, THEN JAB', nil
+    elseif kind == 'pump' then
+        return 'PUMP', trigger
+    end
+    return '', nil
+end
+
+-- Every frame. off: the off hand while a heal is out (0 left, 1 right), nil otherwise; snap: HealData.snapshot();
+-- stage: Gestures.stage().
+function P.update(player, off, snap, stage)
     if off == nil then
         hide('nothing out')
         return
@@ -279,6 +374,22 @@ function P.update(player, off, snap)
     local most = (snap and snap.max and snap.cost and snap.cost > 0) and math.floor(snap.max / snap.cost + 0.5) or nil
     s.count:SetText(charges and tostring(charges) or '?')
     s.most:SetText(most and ('/' .. most) or '')
+    local toNext = snap and snap.toNext
+    s.label:SetText(toNext and ('CHARGES   NEXT ' .. clock(toNext)) or 'CHARGES')
+    s.heal:SetText(healText(stage and stage.kind, snap and snap.stats))
+
+    local hintText, part, empty = hintFor(stage, charges, toNext, off)
+    s.hint:SetText(hintText)
+    s.hint:SetTintColor(empty and RED or CYAN)
+    if s.icon then
+        if part then pcall(function() s.icon:SetTexturePart(CName.new(part)) end) end
+        s.icon:SetVisible(part ~= nil)
+    end
+    local hintKey = hintText:gsub('%d', '#') .. tostring(part)   -- the clock ticking isn't a new hint
+    if hintKey ~= s.lastHint then
+        s.lastHint = hintKey
+        Log.info('panel', 'hint: %s%s | %s', part and ('[' .. part .. '] ') or '', hintText, s.heal:GetText())
+    end
 
     local palm = VRPort.point(VRPort.VRPalmWorldPos(off))
     if not palm then hide('no palm position'); return end

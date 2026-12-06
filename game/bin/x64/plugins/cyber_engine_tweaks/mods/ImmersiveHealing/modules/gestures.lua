@@ -415,6 +415,12 @@ function G.panelHand()
     return s.off
 end
 
+-- Where the heal is, for the panel's hint: kind (inhaler / injector / pump), primed, pulled away. nil when idle.
+function G.stage()
+    if s.phase == 'idle' then return nil end
+    return { kind = s.kind, primed = s.primed, away = s.away }
+end
+
 -- A new player (a save loaded): nothing is out or grabbed, so nothing stays blocked.
 function G.reset()
     s.phase, s.kind, s.base, s.away, s.primed = 'idle', nil, nil, false, false

@@ -49,6 +49,15 @@ crash. The previous launch's copy is `immersive-healing-live.prev.log`. This is 
 Samurai Tablet uses: see `C:\Modding\cp2077\knowledge\troubleshooting.md`, "CET's scripting.log loses
 its last 9-15 seconds". Both files are git-ignored.
 
+## Ideas to try later
+
+- **The next-charge timer as a background fill** (user, 2026-12-06; the countdown text already does the job, so
+  only if it's cheap). The panel's background fills left to right as the next charge refills (progress = pool
+  points into the current charge / points per charge). Wanted look: a second copy of the notched
+  `tooltip_side_bg` fill in a brighter tint, clipped to the progress width, so it fills with the panel's own
+  shape. Not checked: whether ink's clipping / mask widgets work when created from Lua and when the panel is a
+  VR port world marker. Fallback if clipping doesn't work: a plain rectangle that stops just short of the notch.
+
 ## Background
 
 - Research, with sources: `C:\Modding\cp2077\reference\immersive-healing\RESEARCH.md`

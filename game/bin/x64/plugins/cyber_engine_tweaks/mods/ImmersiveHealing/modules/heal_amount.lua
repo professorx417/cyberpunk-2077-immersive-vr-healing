@@ -35,9 +35,14 @@ local PROPS = {
     'statType', 'modifierType', 'refObject', 'refStat', 'opSymbol', 'column', 'curve', 'id', 'name',
     'uiData', 'localizedDescription', 'displayName', 'intValues', 'floatValues', 'nameValues', 'stats',
     'statModifierType', 'modifierValue', 'percentage',
+    -- The over-time heal (2026-12-06, second run): ModifyStatPoolModifierEffector reads `poolModifier`
+    -- (a PoolValueModifier record) and `modificationType` (game-2.5.reds:327059-327090); the record's fields are
+    -- PoolValueModifier_Record's (:19512): startDelay, valuePerSec, rangeBegin, rangeEnd, enabled, ...
+    'poolModifier', 'modificationType', 'startDelay', 'valuePerSec', 'rangeBegin', 'rangeEnd', 'enabled',
+    'usingPointValues', 'delayOnChange',
 }
 local MAX_DEPTH = 7
-local MAX_LINES = 400
+local MAX_LINES = 600
 
 local function try(fn, ...)
     local ok, v = pcall(fn, ...)

@@ -93,7 +93,7 @@ registerForEvent('onUpdate', function(delta)
     Log.guard('amount', Amount.itemChanged, snap and snap.item and snap.item.name)
     Log.guard('amount', Amount.update, player, delta)
     -- Step 6, first try: the item's name and charges on a panel beside the off hand while a heal is out.
-    Log.guard('panel', Panel.update, player, Gestures.panelHand(), snap)
+    Log.guard('panel', Panel.update, player, Gestures.panelHand(), snap, Gestures.stage())
 end)
 
 registerForEvent('onShutdown', function()

@@ -26,6 +26,8 @@ local STATS = {
     -- 2026-12-06, research for the display (modules\heal_amount.lua): the stats the item card reads from the
     -- record (:2227-2229), here as the PLAYER's values, and the player's maximum health.
     'InhalerBaseHealing', 'InjectorBaseHealing', 'InjectorBaseOverTheTimeHealing', 'Health',
+    -- The Blood Pump's buff lasts MaxDuration 6 with a "x CyberwareDurationBuff" modifier (TweakDB walk 12:33).
+    'CyberwareDurationBuff',
 }
 
 local READ_EVERY = 0.25   -- seconds between reads
@@ -149,6 +151,13 @@ function H.update(player, delta)
         end
     end
     state.stats = stats
+    -- For the panel (2026-12-06): the stats, and the time to the next charge from the refill rate
+    -- (HealingItemsChargesRegenRate is pool points per second: knowledge\game-data.md "Healing").
+    state.now.stats = stats
+    local rate = stats.HealingItemsChargesRegenRate
+    if points and cost and cost > 0 and not full and rate and rate > 0 then
+        state.now.toNext = (cost - (points % cost)) / rate
+    end
 
     if charges ~= state.charges or full ~= state.full then
         Log.info('heal_data', 'charges %s -> %s  (use cost %s, pool %s / %s points, full=%s)',
