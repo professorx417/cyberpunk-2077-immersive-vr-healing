@@ -1,21 +1,24 @@
 ﻿# immersive-healing
 
-Heal in VR with your off hand instead of the d-pad. The equipped healing item comes out
-with an off-hand grip at the center of the chest:
-- the **MaxDoc inhaler** goes to the mouth;
-- the **Bounce Back injector** is pulled away, armed with the trigger held, and pushed into the chest;
-- the **Blood Pump** cyberware is primed with the grip and fired with the trigger.
+Heal in VR with your off hand instead of the d-pad. Each heal goes **grab -> prime -> action**. The
+grab is an off-hand grip at the center of the chest, which takes out the equipped healing item:
+- the **MaxDoc inhaler** is primed at the mouth; the trigger is the action;
+- the **Bounce Back injector** is primed by holding the trigger (anywhere, even at the chest); pulling
+  it at least 20 cm away and pushing it back into the chest is the action;
+- the **Blood Pump** cyberware is grabbed the same way; its trigger is the prime and the action at once.
 
-All three share the game's one heal count. A failure (no charges, or the game refusing) buzzes on
-the trigger pull.
+All three share the game's one heal count. The off hand buzzes on each stage: a faint tick on the grab
+(all three), a light tap on the prime (MaxDoc, Bounce Back), a solid thump when the heal works (all
+three). A failure (no charges, or the game refusing) is two light taps, on the trigger pull. The
+MaxDoc's trigger away from the mouth is a check: one tap if it's ready, two if it would fail.
 
 **Status: steps 1-4, real healing with the item in the hand.** A successful gesture heals with the
 game's own heal action, switching healing items on the VR port's weapon wheel no longer spends a
 charge, and the off-hand trigger doesn't aim while a healing item is out or the Blood Pump is primed.
 The equipped MaxDoc or Bounce Back is shown in the off hand: the real item, put in the `WeaponLeft`
 slot (`Hold.reds`) and placed in the palm where the game's heal animation holds it, with finger poses
-from that animation (thumb extended = not pressed, thumb down = pressed). Not done yet: no buzz, no
-chest display, no left-handed mirroring. Pass 1 (commit `2377e7b`) was a logging-only run.
+from that animation (thumb extended = not pressed, thumb down = pressed). Step 5, the buzzes
+(`modules\buzz.lua`), is done and tested (2026-12-06). Not done yet: no chest display, no left-handed mirroring. Pass 1 (commit `2377e7b`) was a logging-only run.
 
 **VR port setting:** the launcher's **"Weapon plane"** box must be **unticked**
 (`xr_weapon_plane_as_scene=1` in `cyberpunkvrport\config\vrport.ini`, the port's default). With it

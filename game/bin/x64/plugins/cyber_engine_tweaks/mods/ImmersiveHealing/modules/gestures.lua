@@ -1,16 +1,21 @@
 -- The off hand's healing gestures. Detected and logged since pass 1 (2026-12-05); since step 1 (2026-12-06) a
 -- successful trigger REALLY heals, through the game's own request (modules\heal.lua). Since step 2 the off-hand
--- trigger doesn't aim while an item is out or the pump primed (applyBlock, at the end). Since step 3 the item is
--- shown in the off hand while it's out (modules\item.lua), and since step 4 the hand takes the game's own grip for it,
--- "press" while the trigger is held (applyPose). Still not done: no buzz (5), no display (6).
+-- trigger doesn't aim while an item is out or the pump is held (applyBlock, at the end). Since step 3 the item is
+-- shown in the off hand while it's out (modules\held.lua), and since step 4 the hand takes the game's own grip for it,
+-- "press" while the trigger is held (applyPose). Since step 5 each stage buzzes (modules\buzz.lua). Still not done:
+-- no display (6).
 --
--- The agreed design (memory note immersive-healing-research; RESEARCH.md "The design so far"):
---   * The off hand takes everything at the CENTER OF THE CHEST, the same for both hands and every belt.
---   * Inhaler (MaxDoc):     grip at chest = take it out -> bring to the mouth -> trigger = heal.
---   * Injector (Bounce Back): grip at chest = take it out -> pull >= 20 cm away -> press and HOLD the trigger
---                           -> push into the chest = heal on contact; trigger let go before contact = cancel.
---   * Blood Pump:           grip at chest = prime (waits until the trigger, or until the hand moves away)
---                           -> trigger = heal.
+-- The agreed design (memory note immersive-healing-research; RESEARCH.md "The design so far"). The stages are
+-- GRAB -> PRIME -> ACTION (named 2026-12-06):
+--   * The off hand grabs at the CENTER OF THE CHEST, the same for both hands and every belt.
+--   * Inhaler (MaxDoc):     grab at chest = take it out -> bring to the mouth = prime -> trigger = action (heal).
+--   * Injector (Bounce Back): grab at chest = take it out -> press and HOLD the trigger = prime (anywhere, the
+--                           chest included) -> pull >= 20 cm away and push back into the chest = action (heal on
+--                           contact); trigger let go before contact = cancel. (Changed by the user 2026-12-06:
+--                           the pull away is needed for the jab, not for the prime.)
+--   * Blood Pump:           grab at chest (waits until the trigger, or until the hand moves away)
+--                           -> trigger = prime and action at once (heal).
+--   * Buzzes: grab (same for all three), prime (MaxDoc, Bounce Back), success (same for all three).
 --   * Failure (no charges, or the game refuses) is signalled on the TRIGGER PULL, for all three.
 --   * Grip let go while holding an item = it goes back. After a use it stays in the hand for another.
 --   * Off hand already holding something = can't take an item.
@@ -37,16 +42,18 @@ local Heal = require('modules/heal')
 local ITEM_MODE = 'slot'
 local Item = ITEM_MODE == 'slot' and require('modules/held') or require('modules/item')
 local Hand = require('modules/hand')
+local Buzz = require('modules/buzz')
 
 local G = {}
 
 -- Run 4: from the new chest point. Run 3's chest holds all fell within 0.03-0.10 m of it (the gun hold the
 -- farthest, 0.10); the nearest mouth hold (looking down) was 0.14 m away. So 0.12 takes every chest hold and
 -- none of the mouth ones. (Runs 2-3: 0.30 from the avatar's chest bone, which never fit.)
-local CHEST_GRAB = 0.12      -- m, palm to the chest point, to take out / prime
-local UNPRIME_EXTRA = 0.05   -- m beyond CHEST_GRAB before a primed Blood Pump lets go
+local CHEST_GRAB = 0.12      -- m, palm to the chest point, to grab (take out an item / take hold of the pump)
+local PUMP_LET_GO = 0.05     -- m beyond CHEST_GRAB before a grabbed Blood Pump lets go
 local MOUTH_BELOW = 0.09     -- m below the view position (the port's eating rule)
-local MOUTH_NEAR = 0.17      -- m (the port's eating rule)
+local MOUTH_NEAR = 0.17      -- m (the port's eating rule): the inhaler is primed this near the mouth
+local MOUTH_LEAVE = 0.03     -- m beyond MOUTH_NEAR before the inhaler counts as away from the mouth again
 local AWAY = 0.20            -- m further from the chest than where the injector was taken out
 local CONTACT = 0.05         -- m: back within this of the take-out distance = touching the chest
 local TRIGGER_ON, TRIGGER_OFF = 0.6, 0.4
@@ -58,10 +65,12 @@ local BONES_EVERY = 30       -- s between lines of where the body points sit rel
 
 local s = {
     t = 0, grip = false, trigger = false,
-    phase = 'idle',          -- idle | holding | primed
+    phase = 'idle',          -- idle | holding (an item is out) | pump (the Blood Pump is grabbed)
     kind = nil,              -- inhaler | injector | pump | none
     base = nil,              -- chest distance (m) when taken out
-    away = false, armed = false,
+    away = false,            -- injector: pulled far enough from the chest
+    primed = false,          -- inhaler: at the mouth; injector: trigger held while away
+    off = 0,                 -- the off hand: 0 left, 1 right
     nextTrack = 0, scale = nil, nextScale = 0,
     leftHanded = nil,
     holdT = nil, holdAt = nil, holdLogged = false, holdCount = 0,   -- the calibration hold
@@ -106,19 +115,24 @@ local function offBusy(player, off)
     return ok and holds == true, ok and '' or 'VRHandHolds failed'
 end
 
--- What a trigger pull would do: heal, or fail with the reason. (Checking only; heals nothing.)
-local function verdict(player)
-    local reason = HealData.refuseReason(player)
-    if reason then return 'FAIL (would give the light double buzz): ' .. reason end
-    return 'WOULD HEAL (strong buzz)'
+-- Why a trigger pull would fail (no charges, the game refusing), or nil when it would heal. Checks only.
+local function refusal(player)
+    return HealData.refuseReason(player)
 end
 
--- Step 1 (2026-12-06): the trigger pull that heals. Fails with the reason, or REALLY heals through the game's own
--- request (modules\heal.lua, Heal.reds). The buzzes are still only named in the log (step 5).
+-- Step 1 (2026-12-06): the action, the trigger pull (or injector jab) that heals. Fails with the reason, or REALLY
+-- heals through the game's own heal action (modules\heal.lua, Heal.reds). Step 5: buzzes success or failure.
 local function useHeal(player, what)
-    local reason = HealData.refuseReason(player)
-    if reason then return 'FAIL (would give the light double buzz): ' .. reason end
-    if Heal.heal(player, what) then return 'HEALING (would give the strong buzz)' end
+    local reason = refusal(player)
+    if reason then
+        Buzz.play('failure', s.off)
+        return 'FAIL: ' .. reason
+    end
+    if Heal.heal(player, what) then
+        Buzz.play('success', s.off)
+        return 'HEALING'
+    end
+    Buzz.play('failure', s.off)
     return 'HEAL REQUEST FAILED (see the heal line)'
 end
 
@@ -144,8 +158,8 @@ end
 local function d(x) return Log.n(x) end
 
 local function track(dist, trig)
-    Log.info('gestures', 'track: phase=%s kind=%s chest=%s m (chestBone %s) mouth=%s m trigger=%.2f away=%s armed=%s',
-        s.phase, tostring(s.kind), d(dist.chest), d(dist.chestModel), d(dist.mouth), trig, tostring(s.away), tostring(s.armed))
+    Log.info('gestures', 'track: phase=%s kind=%s chest=%s m (chestBone %s) mouth=%s m trigger=%.2f away=%s primed=%s',
+        s.phase, tostring(s.kind), d(dist.chest), d(dist.chestModel), d(dist.mouth), trig, tostring(s.away), tostring(s.primed))
 end
 
 local function step(player, delta)
@@ -157,6 +171,7 @@ local function step(player, delta)
         Log.info('gestures', 'off hand is the %s hand (left-handed mode %s)', lefty and 'RIGHT' or 'LEFT', tostring(lefty))
     end
     local off = lefty and 1 or 0
+    s.off = off
     local gripSlot = off == 0 and VRPort.SLOT_LEFT_GRIP or VRPort.SLOT_RIGHT_GRIP
     local trigSlot = off == 0 and VRPort.SLOT_LEFT_TRIGGER or VRPort.SLOT_RIGHT_TRIGGER
 
@@ -215,7 +230,7 @@ local function step(player, delta)
         s.holdT, s.holdAt, s.holdLogged = nil, nil, false
     end
 
-    -- Only measure when something can happen: a grip edge, a trigger edge, or something held / primed.
+    -- Only measure when something can happen: a grip edge, a trigger edge, or something held / grabbed.
     if not (gripDown or gripUp or trigDown or trigUp or s.phase ~= 'idle') then return end
     local dist = distances(player, off)
     if not dist.palmOk or not dist.chestOk or not dist.viewOk then
@@ -231,15 +246,22 @@ local function step(player, delta)
             slotItem(player, 'AttachmentSlots.WeaponLeft'), slotItem(player, 'AttachmentSlots.WeaponRight'))
         if s.phase == 'idle' and chest and chest <= CHEST_GRAB then
             if busy then
+                -- No buzz here, on purpose (user, 2026-12-06): a grab with the off hand full stays silent.
                 Log.info('gestures', '-> at the chest, but the off hand is busy: nothing taken')
             elseif kind == 'pump' then
-                s.phase, s.kind = 'primed', kind
-                Log.info('gestures', '-> BLOOD PUMP PRIMED (would buzz); waiting for the trigger or the hand moving away')
+                s.phase, s.kind = 'pump', kind
+                Log.info('gestures', '-> BLOOD PUMP GRABBED; waiting for the trigger or the hand moving away')
+                Buzz.play('grab', off)
             elseif kind == 'inhaler' or kind == 'injector' then
-                s.phase, s.kind, s.base, s.away, s.armed = 'holding', kind, chest, false, false
-                Log.info('gestures', '-> TAKE OUT %s (charges=%s); taken at chest=%s m',
+                s.phase, s.kind, s.base, s.away, s.primed = 'holding', kind, chest, false, false
+                Log.info('gestures', '-> GRAB: TAKE OUT %s (charges=%s); taken at chest=%s m',
                     kind, now and tostring(now.charges) or '?', d(chest))
-                Item.show(player, kind, item and item.name or '', off)
+                -- The grab buzz only when the item really came out (the slot was free, the game accepted it).
+                if Item.show(player, kind, item and item.name or '', off) then
+                    Buzz.play('grab', off)
+                else
+                    Log.info('gestures', '-> the %s did not come out: no grab buzz', kind)
+                end
             else
                 Log.info('gestures', '-> at the chest, but no healing item to take (kind=%s)', kind)
             end
@@ -249,51 +271,80 @@ local function step(player, delta)
     if s.phase == 'holding' and gripUp then
         Log.info('gestures', 'GRIP UP: %s goes back (chest=%s m)', s.kind, d(chest))
         Item.hide('grip let go')
-        s.phase, s.kind, s.base, s.away, s.armed = 'idle', nil, nil, false, false
+        s.phase, s.kind, s.base, s.away, s.primed = 'idle', nil, nil, false, false
     end
 
-    if s.phase == 'holding' and s.kind == 'inhaler' and trigDown then
-        local atMouth = dist.mouth and dist.mouth <= MOUTH_NEAR
-        if atMouth then
-            Log.info('gestures', 'INHALER TRIGGER at the mouth (%s m): %s', d(dist.mouth), useHeal(player, 'inhaler'))
-        else
-            Log.info('gestures', 'inhaler trigger NOT at the mouth (%s m, needs <= %.2f): nothing', d(dist.mouth), MOUTH_NEAR)
+    -- The inhaler is PRIMED while it's at the mouth (buzz on arriving); the trigger heals only then. Leaving needs
+    -- MOUTH_LEAVE more, so a hand on the edge doesn't buzz over and over.
+    if s.phase == 'holding' and s.kind == 'inhaler' and dist.mouth then
+        if not s.primed and dist.mouth <= MOUTH_NEAR then
+            s.primed = true
+            Log.info('gestures', 'INHALER PRIMED at the mouth (%s m)', d(dist.mouth))
+            Buzz.play('prime', off)
+        elseif s.primed and dist.mouth > MOUTH_NEAR + MOUTH_LEAVE then
+            s.primed = false
+            Log.info('gestures', 'inhaler away from the mouth (%s m)', d(dist.mouth))
         end
     end
 
+    if s.phase == 'holding' and s.kind == 'inhaler' and trigDown then
+        if s.primed then
+            Log.info('gestures', 'INHALER TRIGGER at the mouth (%s m): %s', d(dist.mouth), useHeal(player, 'inhaler'))
+        else
+            -- Away from the mouth the trigger is a CHECK (user, 2026-12-06): the prime tap when a heal would work,
+            -- the failure taps when it wouldn't, as the Bounce Back's trigger. Heals nothing.
+            local reason = refusal(player)
+            if reason then
+                Log.info('gestures', 'inhaler trigger away from the mouth (%s m): CHECK: FAIL: %s', d(dist.mouth), reason)
+                Buzz.play('failure', off)
+            else
+                Log.info('gestures', 'inhaler trigger away from the mouth (%s m): CHECK: ready', d(dist.mouth))
+                Buzz.play('prime', off)
+            end
+        end
+    end
+
+    -- The injector (rule changed by the user, 2026-12-06): the trigger PRIMES it anywhere, right at the chest
+    -- included. The HEAL needs it pulled AWAY (AWAY beyond where it was taken out) and brought back into the chest
+    -- while primed. Coming back to the chest unprimed uses the pull up, so priming there can't heal on the spot.
+    -- (Before: the trigger only primed after a pull away, so a quick re-prime after a heal often did nothing.)
     if s.phase == 'holding' and s.kind == 'injector' and chest and s.base then
+        local touching = chest <= math.max(s.base + CONTACT, CHEST_GRAB)
         if not s.away and chest >= s.base + AWAY then
             s.away = true
             Log.info('gestures', 'injector PULLED AWAY: chest=%s m (taken at %s)', d(chest), d(s.base))
         end
         if trigDown then
-            if not s.away then
-                Log.info('gestures', 'injector trigger too close to the chest (chest=%s m, needs >= %s): nothing',
-                    d(chest), d(s.base + AWAY))
+            -- The trigger pull is the injector's prime, so a failure is felt here, not at the jab.
+            local reason = refusal(player)
+            if reason then
+                Log.info('gestures', 'INJECTOR TRIGGER: FAIL: %s', reason)
+                Buzz.play('failure', off)
             else
-                local v = verdict(player)
-                if v:find('^FAIL') then
-                    Log.info('gestures', 'INJECTOR TRIGGER while away: %s', v)
-                else
-                    s.armed = true
-                    Log.info('gestures', 'INJECTOR ARMED (trigger held, chest=%s m); push it into the chest', d(chest))
-                end
+                s.primed = true
+                Log.info('gestures', 'INJECTOR PRIMED (trigger held, chest=%s m, pulled away %s); %s', d(chest),
+                    tostring(s.away), s.away and 'push it into the chest' or 'pull away, then push it into the chest')
+                Buzz.play('prime', off)
             end
         end
-        if s.armed and trigUp then
-            s.armed = false
-            Log.info('gestures', 'INJECTOR CANCELLED: trigger let go before the chest (chest=%s m)', d(chest))
+        if s.primed and trigUp then
+            s.primed = false
+            Log.info('gestures', 'INJECTOR CANCELLED: trigger let go before the jab (chest=%s m)', d(chest))
         end
-        -- Touching the chest: back near where it was taken out, or anywhere inside the take-out zone.
-        if s.armed and chest <= math.max(s.base + CONTACT, CHEST_GRAB) then
-            Log.info('gestures', 'INJECTOR JAB at the chest (chest=%s m): %s', d(chest), useHeal(player, 'injector'))
-            s.armed, s.away = false, false
+        if touching and s.away then
+            if s.primed then
+                Log.info('gestures', 'INJECTOR JAB at the chest (chest=%s m): %s', d(chest), useHeal(player, 'injector'))
+                s.primed = false
+            else
+                Log.info('gestures', 'injector back at the chest unprimed (chest=%s m): pull away again to jab', d(chest))
+            end
+            s.away = false
         end
     end
 
-    if s.phase == 'primed' then
-        if chest and chest > CHEST_GRAB + UNPRIME_EXTRA then
-            Log.info('gestures', 'BLOOD PUMP UNPRIMED: hand moved away (chest=%s m)', d(chest))
+    if s.phase == 'pump' then
+        if chest and chest > CHEST_GRAB + PUMP_LET_GO then
+            Log.info('gestures', 'BLOOD PUMP LET GO: hand moved away (chest=%s m)', d(chest))
             s.phase, s.kind = 'idle', nil
         elseif trigDown then
             Log.info('gestures', 'BLOOD PUMP TRIGGER: %s', useHeal(player, 'blood pump'))
@@ -306,7 +357,7 @@ local function step(player, delta)
     end
 end
 
--- STEP 2 (2026-12-06): THE OFF-HAND TRIGGER DOESN'T AIM while a healing item is out or the Blood Pump is primed.
+-- STEP 2 (2026-12-06): THE OFF-HAND TRIGGER DOESN'T AIM while a healing item is out or the Blood Pump is grabbed.
 -- The port's SetVRLeftTriggerBlock(1) zeroes the game's left trigger for 300 ms (port 0.2.7 provider.rs:977-983,
 -- xinput.rs:756-758), so it is called every frame of the hold. The port swaps the triggers along with the hands, so
 -- the off hand's trigger is the game's left trigger in left-handed mode too (xinput.rs:471-472). It also blocks
@@ -314,7 +365,7 @@ end
 -- Our own reading of the trigger is the physical controller's (shared slots 154 / 160, set before the block,
 -- xinput.rs:874, 890), so the gestures still see every pull.
 -- Never written 0: the belt grenade and the shotgun reload use the same block, so ours just runs out 300 ms after
--- the item goes back or the pump unprimes.
+-- the item goes back or the pump is let go.
 local blocking = false
 
 local function applyBlock()
@@ -347,15 +398,17 @@ function G.update(player, delta)
     applyBlock()
     applyPose()
     Item.update(player, delta)
+    Buzz.update(delta)
 end
 
--- A new player (a save loaded): nothing is out or primed, so nothing stays blocked.
+-- A new player (a save loaded): nothing is out or grabbed, so nothing stays blocked.
 function G.reset()
-    s.phase, s.kind, s.base, s.away, s.armed = 'idle', nil, nil, false, false
+    s.phase, s.kind, s.base, s.away, s.primed = 'idle', nil, nil, false, false
     s.grip, s.trigger = false, false
     blocking = false
     Item.reset()
     Hand.reset()
+    Buzz.reset()
 end
 
 return G

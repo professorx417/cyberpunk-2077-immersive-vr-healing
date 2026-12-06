@@ -33,6 +33,7 @@ local NAMES = {
     'VRWorldToModel',
     'VRHandHolds',
     'VRHolsterNear',
+    'VRHapticEvent',       -- (kind, hands): one of the port's fixed buzzes; hands 1 = left, 2 = right (modules\buzz.lua)
 }
 
 for _, name in ipairs(NAMES) do

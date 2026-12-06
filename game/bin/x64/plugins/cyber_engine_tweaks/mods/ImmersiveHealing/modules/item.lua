@@ -159,6 +159,7 @@ function I.show(player, kind, itemName, off)
     s.id, s.kind, s.attached, s.waited = id, kind, false, 0
     s.slot, s.place, s.placed = slot, place, nil
     Log.info('item', 'spawning the %s at its hold place on %s: look "%s" (from the %s)', kind, slot, look, from)
+    return true
 end
 
 -- Put the item away: detach and despawn.

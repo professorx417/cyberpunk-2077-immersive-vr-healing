@@ -69,7 +69,7 @@ local function place(player, obj)
     if not ok then Log.once('held-setfail', 'held', 'SetLocalTransform FAILED: %s', tostring(err)) end
 end
 
--- Take the item out: put the equipped healing item into the off hand's slot.
+-- Take the item out: put the equipped healing item into the off hand's slot. True when the game accepted it.
 function H.show(player, kind, itemName, off)
     if not Poses[kind] then return end
     if s.kind then H.hide('replaced') end
@@ -91,6 +91,7 @@ function H.show(player, kind, itemName, off)
     s.kind, s.slot, s.slotName, s.item = kind, slot, slotName, itemName
     s.handSlot = off == 0 and 'LeftHand' or 'RightHand'
     s.place, s.present, s.waited = Poses[kind].hold.item, false, 0
+    return true
 end
 
 -- Put it away: back into the inventory.
