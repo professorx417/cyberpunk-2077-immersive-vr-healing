@@ -1,5 +1,7 @@
--- The off hand's healing gestures, DETECTED AND LOGGED ONLY (pass 1). Nothing heals, nothing is blocked:
--- the off-hand trigger still aims in game during this test, and that's expected.
+-- The off hand's healing gestures. Detected and logged since pass 1 (2026-12-05); since step 1 (2026-12-06) a
+-- successful trigger REALLY heals, through the game's own request (modules\heal.lua). Since step 2 the off-hand
+-- trigger doesn't aim while an item is out or the pump primed (applyBlock, at the end). Still not done: no item is
+-- shown in the hand (3), no finger pose (4), no buzz (5), no display (6).
 --
 -- The agreed design (memory note immersive-healing-research; RESEARCH.md "The design so far"):
 --   * The off hand takes everything at the CENTER OF THE CHEST, the same for both hands and every belt.
@@ -27,6 +29,7 @@ local VRPort = require('modules/vrport')
 local HealData = require('modules/heal_data')
 local Body = require('modules/body')
 local Skeleton = require('modules/skeleton')
+local Heal = require('modules/heal')
 
 local G = {}
 
@@ -96,11 +99,20 @@ local function offBusy(player, off)
     return ok and holds == true, ok and '' or 'VRHandHolds failed'
 end
 
--- What the mod WOULD do on a trigger pull: heal, or fail with the reason.
+-- What a trigger pull would do: heal, or fail with the reason. (Checking only; heals nothing.)
 local function verdict(player)
     local reason = HealData.refuseReason(player)
     if reason then return 'FAIL (would give the light double buzz): ' .. reason end
     return 'WOULD HEAL (strong buzz)'
+end
+
+-- Step 1 (2026-12-06): the trigger pull that heals. Fails with the reason, or REALLY heals through the game's own
+-- request (modules\heal.lua, Heal.reds). The buzzes are still only named in the log (step 5).
+local function useHeal(player, what)
+    local reason = HealData.refuseReason(player)
+    if reason then return 'FAIL (would give the light double buzz): ' .. reason end
+    if Heal.heal(player, what) then return 'HEALING (would give the strong buzz)' end
+    return 'HEAL REQUEST FAILED (see the heal line)'
 end
 
 local function distances(player, off)
@@ -129,7 +141,7 @@ local function track(dist, trig)
         s.phase, tostring(s.kind), d(dist.chest), d(dist.chestModel), d(dist.mouth), trig, tostring(s.away), tostring(s.armed))
 end
 
-function G.update(player, delta)
+local function step(player, delta)
     s.t = s.t + (tonumber(delta) or 0)
 
     local lefty = VRPort.leftHanded()
@@ -234,7 +246,7 @@ function G.update(player, delta)
     if s.phase == 'holding' and s.kind == 'inhaler' and trigDown then
         local atMouth = dist.mouth and dist.mouth <= MOUTH_NEAR
         if atMouth then
-            Log.info('gestures', 'INHALER TRIGGER at the mouth (%s m): %s', d(dist.mouth), verdict(player))
+            Log.info('gestures', 'INHALER TRIGGER at the mouth (%s m): %s', d(dist.mouth), useHeal(player, 'inhaler'))
         else
             Log.info('gestures', 'inhaler trigger NOT at the mouth (%s m, needs <= %.2f): nothing', d(dist.mouth), MOUTH_NEAR)
         end
@@ -265,7 +277,7 @@ function G.update(player, delta)
         end
         -- Touching the chest: back near where it was taken out, or anywhere inside the take-out zone.
         if s.armed and chest <= math.max(s.base + CONTACT, CHEST_GRAB) then
-            Log.info('gestures', 'INJECTOR JAB at the chest (chest=%s m): %s', d(chest), verdict(player))
+            Log.info('gestures', 'INJECTOR JAB at the chest (chest=%s m): %s', d(chest), useHeal(player, 'injector'))
             s.armed, s.away = false, false
         end
     end
@@ -275,7 +287,7 @@ function G.update(player, delta)
             Log.info('gestures', 'BLOOD PUMP UNPRIMED: hand moved away (chest=%s m)', d(chest))
             s.phase, s.kind = 'idle', nil
         elseif trigDown then
-            Log.info('gestures', 'BLOOD PUMP TRIGGER: %s', verdict(player))
+            Log.info('gestures', 'BLOOD PUMP TRIGGER: %s', useHeal(player, 'blood pump'))
         end
     end
 
@@ -283,6 +295,42 @@ function G.update(player, delta)
         s.nextTrack = s.t + TRACK_EVERY
         track(dist, trigValue)
     end
+end
+
+-- STEP 2 (2026-12-06): THE OFF-HAND TRIGGER DOESN'T AIM while a healing item is out or the Blood Pump is primed.
+-- The port's SetVRLeftTriggerBlock(1) zeroes the game's left trigger for 300 ms (port 0.2.7 provider.rs:977-983,
+-- xinput.rs:756-758), so it is called every frame of the hold. The port swaps the triggers along with the hands, so
+-- the off hand's trigger is the game's left trigger in left-handed mode too (xinput.rs:471-472). It also blocks
+-- melee blocking with that trigger while a heal is out, which is wanted.
+-- Our own reading of the trigger is the physical controller's (shared slots 154 / 160, set before the block,
+-- xinput.rs:874, 890), so the gestures still see every pull.
+-- Never written 0: the belt grenade and the shotgun reload use the same block, so ours just runs out 300 ms after
+-- the item goes back or the pump unprimes.
+local blocking = false
+
+local function applyBlock()
+    local want = s.phase ~= 'idle'
+    if want then
+        local ok = pcall(VRPort.SetVRLeftTriggerBlock, 1)
+        if not blocking then
+            Log.info('gestures', 'AIM TRIGGER BLOCKED (%s %s)%s', s.phase, tostring(s.kind), ok and '' or ': SetVRLeftTriggerBlock FAILED')
+        end
+    elseif blocking then
+        Log.info('gestures', 'aim trigger released (runs out in 0.3 s)')
+    end
+    blocking = want
+end
+
+function G.update(player, delta)
+    step(player, delta)
+    applyBlock()
+end
+
+-- A new player (a save loaded): nothing is out or primed, so nothing stays blocked.
+function G.reset()
+    s.phase, s.kind, s.base, s.away, s.armed = 'idle', nil, nil, false, false
+    s.grip, s.trigger = false, false
+    blocking = false
 end
 
 return G

@@ -1,7 +1,9 @@
 -- Immersive Healing: heal in VR with your off hand instead of the d-pad.
 --
--- PASS 1 (2026-12-05) IS A LOGGING RUN ONLY. Nothing in the game is changed: no heal is used, no
--- input is blocked, nothing is spawned, nothing buzzes. It writes down:
+-- STATUS: STEPS 1-2 (2026-12-06). A gesture's trigger pull really heals (modules\heal.lua with
+-- r6\scripts\ImmersiveHealing\Heal.reds), switching healing items on the VR port's weapon wheel no longer
+-- spends a charge (Heal.reds), and the off-hand trigger doesn't aim while a healing item is out or the Blood
+-- Pump is primed (modules\gestures.lua, applyBlock). Nothing is spawned and nothing buzzes yet. Pass 1 (2026-12-05 to 06, commit 2377e7b) was logging only; these still log:
 --   modules\vrport.lua       which VR port functions are there (port 0.2.7)
 --   modules\heal_data.lua    the heal count, the charge pool and its refill, the equipped healing item
 --                            and its timings, and whether the game would refuse a heal right now
@@ -12,6 +14,7 @@
 --                            grip and trigger edge and on a CALIBRATION HOLD (grip held 1.5 s, hand still)
 --   modules\skeleton.lua     (run 3) all 152 skeleton bones as candidate reference points: every bone on a hold,
 --                            the nearest 8 on each grip / trigger press
+--   modules\heal.lua         (step 1) sends the heal; logs our heals and the wheel switches held back
 -- Research behind it: C:\Modding\cp2077\reference\immersive-healing\RESEARCH.md
 -- Shared facts (with proof): C:\Modding\cp2077\knowledge
 --
@@ -40,7 +43,7 @@ do
         live:write(os.date('%H:%M:%S'), string.format(' %9.3f ', os.clock()), table.concat(parts, ' '), '\n')
         live:flush()
     end
-    print('[ImmersiveHealing] live log started (pass 1: logging only)')
+    print('[ImmersiveHealing] live log started (steps 1-2: real heals; wheel switch no longer heals; aim blocked while a heal is out)')
 end
 
 local Log = require('modules/log')
@@ -49,6 +52,7 @@ local HealData = require('modules/heal_data')
 local GameEvents = require('modules/game_events')
 local Gestures = require('modules/gestures')
 local Skeleton = require('modules/skeleton')
+local Heal = require('modules/heal')
 
 local started = false   -- the first frame with a player has run its checks
 
@@ -71,8 +75,11 @@ registerForEvent('onUpdate', function(delta)
         VRPort.report()
         HealData.reset()
         Skeleton.reset()
+        Heal.reset()
+        Gestures.reset()
     end
     Log.guard('heal_data', HealData.update, player, delta)
+    Log.guard('heal', Heal.update, player)
     Log.guard('gestures', Gestures.update, player, delta)
 end)
 

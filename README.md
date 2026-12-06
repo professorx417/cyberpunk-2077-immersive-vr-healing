@@ -9,13 +9,20 @@ with an off-hand grip at the center of the chest:
 All three share the game's one heal count. A failure (no charges, or the game refusing) buzzes on
 the trigger pull.
 
-**Status: pass 1, logging only.** The mod changes nothing in the game. It writes down what it can
-read and which gestures it detects, so the real numbers can be checked before anything is built.
+**Status: steps 1-2, real healing.** A successful gesture heals with the game's own heal request,
+switching healing items on the VR port's weapon wheel no longer spends a charge, and the off-hand
+trigger doesn't aim while a healing item is out or the Blood Pump is primed. Not done yet: nothing is
+shown in the hand, no buzz, no chest display. Pass 1 (commit
+`2377e7b`) was a logging-only run.
 
-- **Prefix:** `ImmersiveHealing` (CET mod folder, log lines)
-- **Parts:** CET Lua only, at `game\bin\x64\plugins\cyber_engine_tweaks\mods\ImmersiveHealing\`
-- **Needs:** Cyber Engine Tweaks, and the Cyberpunk VR Port 0.2.7 for the hand, head and controller
-  functions. The mod logs which port functions are missing and keeps running without them.
+- **Prefix:** `ImmersiveHealing` (CET mod folder, redscript module, added fields and methods `m_ih...` / `IH...`,
+  log lines)
+- **Parts:**
+  - CET Lua at `game\bin\x64\plugins\cyber_engine_tweaks\mods\ImmersiveHealing\`
+  - redscript at `game\r6\scripts\ImmersiveHealing\` (`Heal.reds`). Run `tools\lint.ps1` before every
+    launch: one redscript error disables every script mod.
+- **Needs:** Cyber Engine Tweaks, redscript, and the Cyberpunk VR Port 0.2.7 for the hand, head and
+  controller functions. The mod logs which port functions are missing and keeps running without them.
 
 This folder is the only place the mod's files are edited; the game folder only links to them.
 

@@ -26,6 +26,7 @@ local NAMES = {
     'VRPalmModelPos', 'VRPalmWorldPos',
     'VRBodyBonePos',
     'VRBoneSnapCount', 'VRBoneModelPos', 'SetVRDiagCapture',
+    'SetVRLeftTriggerBlock',
     'VRViewWorldPos', 'VRViewWorldRot',
     'VRWorldToModel',
     'VRHandHolds',
