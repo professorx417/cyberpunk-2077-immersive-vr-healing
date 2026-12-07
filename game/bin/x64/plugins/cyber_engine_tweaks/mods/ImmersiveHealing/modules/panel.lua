@@ -1,10 +1,13 @@
 -- STEP 6 (2026-12-06): a panel of ours while a heal is out. First try (tested 12:30): the item's name and the charges.
 -- Second pass: the time to the next charge, how much it heals, and a hint for the next step with the game's own
--- trigger icon. Rows, top to bottom:
---   MAXDOC MK.5                         the item's name (red caps)
---   3 /3  CHARGES  NEXT 0:18            charges (big cyan), the most, the time to the next one when not full
---   +132 HEALTH                         the heal: instant, and over time (Bounce Back, Blood Pump)
---   [LT] INHALE                         the next step; "EMPTY, NEXT IN 0:18" in red at 0 charges
+-- trigger icon. Third pass (2026-12-06, after capture 21:28:57 showed the right third empty): two columns, a
+-- third less tall.
+--   LEFT (top to bottom)                RIGHT (right-aligned)
+--   BOUNCE BACK MK.3  (name, red)       3 /3       (charges: big cyan, red at 0; the most)
+--   +80 HEALTH        (instant, red)    CHARGES
+--   +17/S FOR 10 S    (over time)       NEXT 0:18  (the time to the next charge; not full, not empty)
+--   [LT] HOLD TO PRIME (the next step, cyan; "EMPTY   NEXT IN 0:18" in red at 0 charges)
+-- The right column ends above the notched bottom-right corner.
 -- THE HEAL AMOUNTS (RESEARCH.md "The item card for heal items"): the instant heal is exactly the player's stat
 -- InhalerBaseHealing (MaxDoc, Blood Pump) or InjectorBaseHealing (Bounce Back), perks included (TweakDB walk:
 -- 1.0 x the stat on Self). Over time is a BEST GUESS: InjectorBaseOverTheTimeHealing per second (matched the measured
@@ -27,8 +30,9 @@
 -- right, on the OUTSIDE of the hand (left of a left hand), as vr-world-ui's launcher readout (Guns.reds Beside).
 --
 -- THE LOOK (Samurai Tablet's design system, docs\ui-overhaul\design-system.md): the game's own panel shape
--- tooltip_side (atlas_shapes_sync.inkatlas, _bg fill + _fg outline, nine-slice), red outline and header = information,
--- cyan = the number that matters, Rajdhani. Built with plain rectangles if the shape can't be loaded.
+-- tooltip_side (atlas_shapes_sync.inkatlas, _bg fill + _fg outline, nine-slice), Rajdhani. Colours, the user's rule
+-- (2026-12-06): names and actions cyan (the item's name, the next step), information red or white (outline, heal
+-- numbers, "CHARGES", the timer); the big charge count stays cyan by the user's choice (red at 0 charges). Built with plain rectangles if the shape can't be loaded.
 
 local Log = require('modules/log')
 local VRPort = require('modules/vrport')
@@ -40,7 +44,16 @@ local ATLAS = 'base\\gameplay\\gui\\common\\shapes\\atlas_shapes_sync.inkatlas'
 local ICONS = 'base\\gameplay\\gui\\common\\input\\icons_durango.inkatlas'
 local LAYER_NAME = 'ImmersiveHealing_layer'
 
-local W, H = 540, 270          -- panel size, HUD canvas units, before SCALE
+local W, H = 540, 196          -- panel size, HUD canvas units, before SCALE (was 270 before the two columns)
+local RIGHT_W = 200            -- the right column's width (charges)
+local RIGHT_PAD = 36           -- its gap from the right edge (PAD + 10: capture 21:53:54 had the "/2" hugging it)
+-- The left column's rows (top of each). Spacing pass, 2026-12-06 (capture 21:53:54): the name and heal were tight
+-- and a big gap followed; now evenly spaced. The MaxDoc has no over-time line, so its second row stays empty: a
+-- shorter panel for it was tried (164 tall, the next step moved up) and dropped, because the notched bottom-right
+-- corner is about 45 units tall (captures 21:53:54 and 22:09:49) and the timer ran into it. The right column
+-- (charges, "CHARGES", the timer) must end above H - 45.
+local ROW_NAME, ROW_HEAL, ROW_HEAL2 = 20, 62, 96
+local ROW_HINT = 136
 local INJECTOR_SECONDS = 10    -- Items.BonesMcCoy70Duration (MaxDuration 10)
 local PUMP_SECONDS = 6         -- Items.BloodPumpBuffDuration (MaxDuration 6, then x CyberwareDurationBuff)
 local PAD = 26
@@ -81,7 +94,8 @@ local function margin(l, t) return inkMargin.new({ left = l, top = t, right = 0.
 local s = {
     captured = nil, capturedFrom = nil,      -- the HUD window (from the nameplate controller)
     window = nil, layer = nil, from = nil,
-    root = nil, name = nil, count = nil, most = nil, label = nil, heal = nil, icon = nil, hint = nil,
+    root = nil, name = nil, count = nil, most = nil, label = nil, nextText = nil,
+    heal = nil, heal2 = nil, icon = nil, hint = nil,
     hidden = true, shownItem = nil, lastWhy = nil, failed = false, lastHint = nil,
 }
 
@@ -203,34 +217,50 @@ local function build()
         rect(root, 0, 0, 2, H, RED); rect(root, W - 2, 0, 2, H, RED)
     end
 
-    local name = text(root, 34, RED, 'Semi-Bold')
+    -- LEFT COLUMN: the name, the heal (instant, then over time), the next step.
+    local name = text(root, 34, CYAN, 'Semi-Bold')   -- cyan: the user's rule (2026-12-06), names and actions cyan
     name:SetAnchor(inkEAnchor.TopLeft)
-    name:SetMargin(margin(PAD, PAD - 6))
+    name:SetMargin(margin(PAD, ROW_NAME))
 
-    local row = inkHorizontalPanel.new()
-    row:SetAnchor(inkEAnchor.TopLeft)
-    row:SetMargin(margin(PAD, 62))
-    row:SetFitToContent(true)
-    row:SetInteractive(false)
-    row:Reparent(root, -1)
-    local count = text(row, 84, CYAN, 'Semi-Bold')
-    local column = inkVerticalPanel.new()
-    column:SetMargin(margin(14, 14))
-    column:SetInteractive(false)
-    column:Reparent(row, -1)
-    local most = text(column, 40, RED, 'Medium')
-    local label = text(column, 24, DIMRED, 'Medium')
-    label:SetText('CHARGES')
-
-    -- The heal: instant and over time.
     local heal = text(root, 30, RED, 'Medium')
     heal:SetAnchor(inkEAnchor.TopLeft)
-    heal:SetMargin(margin(PAD, 166))
+    heal:SetMargin(margin(PAD, ROW_HEAL))
+    local heal2 = text(root, 30, RED, 'Medium')
+    heal2:SetAnchor(inkEAnchor.TopLeft)
+    heal2:SetMargin(margin(PAD, ROW_HEAL2))
 
-    -- The next step: the game's trigger icon (when the step is a trigger) and a word or two.
+    -- RIGHT COLUMN: a fixed-width vertical panel whose rows are right-aligned in it, packed tight (negative top
+    -- margins: the font's line boxes are taller than the letters) so the timer ends above the notched corner.
+    local column = inkVerticalPanel.new()
+    column:SetAnchor(inkEAnchor.TopLeft)
+    column:SetMargin(margin(W - RIGHT_PAD - RIGHT_W, 10))
+    column:SetFitToContent(false)
+    column:SetSize(v2(RIGHT_W, H - 20))
+    column:SetInteractive(false)
+    column:Reparent(root, -1)
+    local row = inkHorizontalPanel.new()
+    row:SetFitToContent(true)
+    row:SetHAlign(inkEHorizontalAlign.Right)
+    row:SetInteractive(false)
+    row:Reparent(column, -1)
+    local count = text(row, 72, CYAN, 'Semi-Bold')
+    -- "/3" on the count's baseline, so it reads "3/3" (bottom-aligned; the margin lifts it by the difference in the
+    -- two sizes' space below the letters).
+    local most = text(row, 40, RED, 'Medium')
+    most:SetVAlign(inkEVerticalAlign.Bottom)
+    most:SetMargin(inkMargin.new({ left = 6, top = 0, right = 0, bottom = 7 }))
+    local label = text(column, 24, DIMRED, 'Medium')
+    label:SetHAlign(inkEHorizontalAlign.Right)
+    label:SetMargin(margin(0, -8))
+    label:SetText('CHARGES')
+    local nextText = text(column, 26, RED, 'Medium')
+    nextText:SetHAlign(inkEHorizontalAlign.Right)
+    nextText:SetMargin(margin(0, -4))
+
+    -- The next step (left column, bottom): the game's trigger icon (when the step is a trigger) and a word or two.
     local hintRow = inkHorizontalPanel.new()
     hintRow:SetAnchor(inkEAnchor.TopLeft)
-    hintRow:SetMargin(margin(PAD, 208))
+    hintRow:SetMargin(margin(PAD, ROW_HINT))
     hintRow:SetFitToContent(true)
     hintRow:SetInteractive(false)
     hintRow:Reparent(root, -1)
@@ -257,7 +287,7 @@ local function build()
 
     s.window, s.layer, s.from = window, layer, from
     s.root, s.name, s.count, s.most = root, name, count, most
-    s.label, s.heal, s.icon, s.hint = label, heal, icon, hint
+    s.label, s.nextText, s.heal, s.heal2, s.icon, s.hint = label, nextText, heal, heal2, icon, hint
     s.hidden, s.shownItem, s.lastHint = true, nil, nil
     Log.info('panel', 'built in the HUD window (%s), panel shape %s', from, okShape and 'tooltip_side' or 'plain')
     return true
@@ -312,12 +342,13 @@ local function clock(sec)
     return string.format('%d:%02d', math.floor(sec / 60), sec % 60)
 end
 
--- How much the equipped item heals, from the player's live stats (see the top of this file).
+-- How much the equipped item heals, from the player's live stats (see the top of this file): two lines, the instant
+-- heal and the heal over time ('' when there is none).
 local function healText(kind, stats)
-    if not stats then return '' end
+    if not stats then return '', '' end
     local function n(x) return math.floor((tonumber(x) or 0) + 0.5) end
     if kind == 'inhaler' then
-        return string.format('+%d HEALTH', n(stats.InhalerBaseHealing))
+        return string.format('+%d HEALTH', n(stats.InhalerBaseHealing)), ''
     end
     local perSec = n(stats.InjectorBaseOverTheTimeHealing)
     local instant, seconds
@@ -327,8 +358,8 @@ local function healText(kind, stats)
         local buff = tonumber(stats.CyberwareDurationBuff) or 0
         instant, seconds = n(stats.InhalerBaseHealing), PUMP_SECONDS * (buff > 0 and buff or 1)
     end
-    if perSec <= 0 then return string.format('+%d HEALTH', instant) end
-    return string.format('+%d HEALTH   +%d/S FOR %d S', instant, perSec, n(seconds))
+    if perSec <= 0 then return string.format('+%d HEALTH', instant), '' end
+    return string.format('+%d HEALTH', instant), string.format('+%d/S FOR %d S', perSec, n(seconds))
 end
 
 -- The next step: text, the trigger icon's part (nil = no icon), and whether it is the red "empty" line.
@@ -383,11 +414,16 @@ function P.update(player, off, snap, stage)
     end
     local charges = snap and snap.charges
     local most = (snap and snap.max and snap.cost and snap.cost > 0) and math.floor(snap.max / snap.cost + 0.5) or nil
+    local empty0 = charges ~= nil and charges <= 0
     s.count:SetText(charges and tostring(charges) or '?')
+    s.count:SetTintColor(empty0 and RED or CYAN)
     s.most:SetText(most and ('/' .. most) or '')
     local toNext = snap and snap.toNext
-    s.label:SetText(toNext and ('CHARGES   NEXT ' .. clock(toNext)) or 'CHARGES')
-    s.heal:SetText(healText(stage and stage.kind, snap and snap.stats))
+    -- At 0 charges the red hint line says "EMPTY   NEXT IN m:ss", so the column doesn't repeat it.
+    s.nextText:SetText((toNext and not empty0) and ('NEXT ' .. clock(toNext)) or '')
+    local instant, overTime = healText(stage and stage.kind, snap and snap.stats)
+    s.heal:SetText(instant)
+    s.heal2:SetText(overTime)
 
     local hintText, part, empty = hintFor(stage, charges, toNext, off)
     s.hint:SetText(hintText)
@@ -399,7 +435,7 @@ function P.update(player, off, snap, stage)
     local hintKey = hintText:gsub('%d', '#') .. tostring(part)   -- the clock ticking isn't a new hint
     if hintKey ~= s.lastHint then
         s.lastHint = hintKey
-        Log.info('panel', 'hint: %s%s | %s', part and ('[' .. part .. '] ') or '', hintText, s.heal:GetText())
+        Log.info('panel', 'hint: %s%s | %s %s', part and ('[' .. part .. '] ') or '', hintText, instant, overTime)
     end
 
     local palm = VRPort.point(VRPort.VRPalmWorldPos(off))

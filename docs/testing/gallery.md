@@ -3,6 +3,39 @@
 VR captures taken during tests (the `.` / `...` shortcut), with what each shows. Images are in
 `C:\Modding\cp2077\.captures\` (not in this repository).
 
+## 2026-12-06, short panel dropped (every item 196 tall)
+
+### 22:17:22 `vr-20261206-221722-397.jpg`
+- MaxDoc Mk.5, 2/3 charges, full-height panel. "NEXT 0:10" now ends clearly above the notched corner (a clear gap
+  under it). Left: name, "+132 HEALTH", the empty over-time row, then "BRING IT TO YOUR MOUTH" at the bottom.
+  "2 /3" on one baseline. No overlaps.
+
+## 2026-12-06, spacing fixes 1-3 (count 72, "/3" on the baseline, short panel without an over-time line)
+
+### 22:09:49 `vr-20261206-220949-601.jpg`
+- MaxDoc Mk.5, short panel (164), 2/3 charges so the timer shows. Left rows even: "MAXDOC MK.5", "+132 HEALTH",
+  "BRING IT TO YOUR MOUTH" moved up into the empty row. "2 /3" reads on one baseline; more room on the right.
+- **PROBLEM:** "NEXT 0:11" sits ON the notched corner: the notch's slanted line crosses the timer. The short panel
+  is too short for the right column (the notch is taller than the ~30 units assumed).
+
+## 2026-12-06, two-column panel (count on the right, 204 tall)
+
+### 21:53:54 `vr-20261206-215354-069.jpg`
+- MaxDoc Mk.1 beside the left hand (inside), full charges. Left: "MAXDOC MK.1", "+50 HEALTH", an empty row (no
+  over-time heal), then "BRING IT TO YOUR MOUTH" (no icon). Right, right-aligned: big cyan "2" + "/2", "CHARGES".
+- The right column sits at the right edge as intended; no overlap, even with the longest hint. No timer (full).
+
+### 21:55:40 `vr-20261206-215540-979.jpg`
+- **No healing panel**: a red-lit corridor with the Samurai Tablet held up in front; the left hand is empty and
+  open. Nothing to judge about the panel.
+
+## 2026-12-06, panel layout before the rework (full panel: heal numbers, timer, hint)
+
+### 21:28:57 `vr-20261206-212857-086.jpg`
+- Blood Pump panel in front of the chest, full charges. Left column only: "BLOOD PUMP" (red), big cyan "3" with
+  "/3" and "CHARGES" beside it, "+80 HEALTH  +17/S FOR 6 S" (red), then the LT icon and "PUMP" (cyan).
+- About the right third of the panel is empty; the text stops near the middle. No "NEXT" timer shown (full).
+
 ## 2026-12-06, first panel test (name + charges beside the off hand, drawn from Lua)
 
 ### 12:30:07 `vr-20261206-123007-133.jpg`
