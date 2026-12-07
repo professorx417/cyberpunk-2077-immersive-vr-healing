@@ -28,6 +28,7 @@ local FIELDS = {
     pumpScale = { 0.7 },
     pumpAhead = { 35.0, true },
     pumpUp = { 10.0, true },
+    detailedLog = { false },   -- the research logging (gestures, heal_amount, heal_data refill lines)
 }
 
 local values = {}

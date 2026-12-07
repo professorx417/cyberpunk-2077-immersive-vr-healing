@@ -8,6 +8,7 @@
 
 local Log = require('modules/log')
 local Amount = require('modules/heal_amount')
+local Settings = require('modules/settings')
 
 local H = {}
 
@@ -21,7 +22,9 @@ end
 
 -- Heal now. Returns true when the request went to the game (the game may still refuse it in its own steps).
 function H.heal(player, what)
-    pcall(Amount.before, player, what)   -- research: health before, then sampled after (heal_amount.lua)
+    if Settings.get().detailedLog then
+        pcall(Amount.before, player, what)   -- research: health before, then sampled after (heal_amount.lua)
+    end
     local ok, err = call(player, 'IHHealDirect')
     if ok == true then
         Log.info('heal', 'HEALED (%s): the item\'s own heal action ran (route B, no animation)', what)

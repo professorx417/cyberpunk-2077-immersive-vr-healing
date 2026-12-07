@@ -45,8 +45,14 @@ ticked, the Bounce Back is drawn see-through: the hand shows through it (tested 
     launch: one redscript error disables every script mod.
   - Check the Lua too with `tools\lint-lua.ps1` (syntax errors; `-Warnings` for more). It uses the Lua
     language server from VS Code's Lua extension.
-- **Needs:** Cyber Engine Tweaks, redscript, and the Cyberpunk VR Port 0.2.7 or later (tested on 0.2.8) for the hand, head and
-  controller functions. The mod logs which port functions are missing and keeps running without them.
+- **Needs:** Cyber Engine Tweaks, redscript, RED4ext, Codeware, and the Cyberpunk VR Port 0.2.7 or later (tested on
+  0.2.8) for the hand, head and controller functions. The mod logs which port functions are missing and keeps running
+  without them. Mod Settings is optional (the settings page). Checked 2026-12-06: the three `.reds` files compile
+  against the vanilla game scripts alone; the Lua needs Codeware only for the panel's game frame
+  (`inkImage.SetNineSliceScale`; without it, a plain frame).
+- **Playtest zip:** `tools\release.ps1 -Version <x.y.z>` builds `dist\ImmersiveHealing-<x.y.z>.zip` from committed
+  files (game folder layout, plus `docs\PLAYTEST-README.md` as `ImmersiveHealing-README.md`), after both checks.
+  "Detailed log" (Mod Settings > Troubleshooting) switches the research logging back on.
 
 This folder is the only place the mod's files are edited; the game folder only links to them.
 

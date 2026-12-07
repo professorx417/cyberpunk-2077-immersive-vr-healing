@@ -162,6 +162,19 @@ public class ImmersiveHealingSettings extends ScriptableService {
   @runtimeProperty("ModSettings.dependency", "panelOn")
   public let pumpUp: Float = 10.0;
 
+  // ---- Troubleshooting
+  // Read by the CET side only (modules\settings.lua). Off: the log keeps what a bug report needs (version, settings,
+  // grabs, primes, heals, failures, charges, the panel). On: also the research measurements (hand and body
+  // positions, every bone on a still grip, heal amounts sampled over time); it also switches on the VR port's bone
+  // capture (SetVRDiagCapture) if it is off.
+  @runtimeProperty("ModSettings.mod", "Immersive Healing")
+  @runtimeProperty("ModSettings.category", "Troubleshooting")
+  @runtimeProperty("ModSettings.category.order", "3")
+  @runtimeProperty("ModSettings.order", "10")
+  @runtimeProperty("ModSettings.displayName", "Detailed log")
+  @runtimeProperty("ModSettings.description", "Writes much more to immersive-healing-live.log (hand positions, heal measurements). Leave off unless asked for it in a bug report.")
+  public let detailedLog: Bool = false;
+
   private cb func OnInitialize() {
     ImmersiveHealingRegisterSettings(this);
   }

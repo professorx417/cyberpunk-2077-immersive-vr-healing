@@ -1,27 +1,27 @@
 -- Immersive Healing: heal in VR with your off hand instead of the d-pad.
 --
--- STATUS: STEPS 1-2 (2026-12-06). A gesture's trigger pull really heals (modules\heal.lua with
--- r6\scripts\ImmersiveHealing\Heal.reds), switching healing items on the VR port's weapon wheel no longer
--- spends a charge (Heal.reds), and the off-hand trigger doesn't aim while a healing item is out or the Blood
--- Pump is primed (modules\gestures.lua, applyBlock). STEPS 3-4 (testing): the inhaler or injector is shown in the
--- off hand while it's out (modules\item.lua), with the game's own grip from its heal animations, "press" while the
--- trigger is held (modules\hand.lua, modules\poses.lua). Nothing buzzes yet. Pass 1 (2026-12-05 to 06, commit 2377e7b) was logging only; these still log:
---   modules\vrport.lua       which VR port functions are there (port 0.2.7)
---   modules\heal_data.lua    the heal count, the charge pool and its refill, the equipped healing item
---                            and its timings, and whether the game would refuse a heal right now
---   modules\game_events.lua  when the game itself heals (the d-pad), step by step
---   modules\gestures.lua     the off hand's grips and trigger pulls at the chest and the mouth, and what
---                            the mod WOULD do (take out, use, fail, cancel, prime)
---   modules\body.lua         (run 2) the off hand relative to the head and to the port's body points, on every
---                            grip and trigger edge and on a CALIBRATION HOLD (grip held 1.5 s, hand still)
---   modules\skeleton.lua     (run 3) all 152 skeleton bones as candidate reference points: every bone on a hold,
---                            the nearest 8 on each grip / trigger press
---   modules\heal.lua         (step 1) sends the heal; logs our heals and the wheel switches held back
+-- THE PARTS (2026-12-06, version 0.1.0, steps 1-6 done; README.md has the full status):
+--   modules\gestures.lua     grab at the chest, prime, use: the off hand's grip and trigger, the chest and mouth
+--   modules\body.lua         the chest point (from the head) the grabs are measured against
+--   modules\heal.lua         the heal (Heal.reds IHHealDirect) and the redscript side's counters, logged
+--   modules\held.lua, hand.lua, poses.lua   the item in the off hand (WeaponLeft slot) and the finger poses
+--   modules\buzz.lua         the vibration hints
+--   modules\panel.lua        the panel beside the hand (name, charges, timer, heal amounts, next step)
+--   modules\heal_data.lua    the equipped item, charges, refill, and whether the game would refuse a heal
+--   modules\settings.lua     the Mod Settings page (r6\scripts\ImmersiveHealing\Settings.reds)
+--   modules\vrport.lua       the VR port's functions, called from Lua (no redscript declarations)
+--   modules\game_events.lua  when the game itself heals, logged
+-- Research only, logged with "Detailed log" on (Mod Settings > Troubleshooting): body positions in
+-- gestures.lua / body.lua, modules\skeleton.lua (every bone; switches on the port's bone capture),
+-- modules\heal_amount.lua (heal amounts sampled over time, TweakDB walk), heal_data's refill samples.
 -- Research behind it: C:\Modding\cp2077\reference\immersive-healing\RESEARCH.md
 -- Shared facts (with proof): C:\Modding\cp2077\knowledge
 --
 -- Files this mod writes beside itself while the game runs (not shipped, git-ignored):
 -- immersive-healing-live.log and immersive-healing-live.prev.log (below), CET's own log and db.sqlite3.
+
+-- The version, in the log's first line. tools\release.ps1 checks it matches the zip it builds.
+local VERSION = '0.1.0'
 
 -- THE CRASH-PROOF LOG, as in Samurai Tablet (knowledge\troubleshooting.md: "CET's scripting.log loses
 -- its last 9-15 seconds when the game crashes"). Everything this mod prints also goes to
@@ -45,7 +45,7 @@ do
         live:write(os.date('%H:%M:%S'), string.format(' %9.3f ', os.clock()), table.concat(parts, ' '), '\n')
         live:flush()
     end
-    print('[ImmersiveHealing] live log started (steps 1-4: real heals; wheel switch no longer heals; aim blocked; item in the hand; grip poses)')
+    print('[ImmersiveHealing] live log started, version ' .. VERSION)
 end
 
 local Log = require('modules/log')
@@ -93,9 +93,12 @@ registerForEvent('onUpdate', function(delta)
     Log.guard('heal', Heal.update, player)
     Log.guard('gestures', Gestures.update, player, delta)
     -- Research for the display (2026-12-06): the equipped item's TweakDB records and each heal's real amount.
+    -- Only with "Detailed log" on (Mod Settings > Troubleshooting).
     local snap = HealData.snapshot()
-    Log.guard('amount', Amount.itemChanged, snap and snap.item and snap.item.name)
-    Log.guard('amount', Amount.update, player, delta)
+    if Settings.get().detailedLog then
+        Log.guard('amount', Amount.itemChanged, snap and snap.item and snap.item.name)
+        Log.guard('amount', Amount.update, player, delta)
+    end
     -- Step 6, first try: the item's name and charges on a panel beside the off hand while a heal is out.
     Log.guard('panel', Panel.update, player, Gestures.panelHand(), snap, Gestures.stage())
 end)

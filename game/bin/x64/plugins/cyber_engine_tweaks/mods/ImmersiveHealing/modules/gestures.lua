@@ -201,6 +201,8 @@ local function step(player, delta)
     local item = now and now.item or nil
     local kind = kindOf(item)
 
+    -- The research logging below (runs 2-3) only with "Detailed log" on (Mod Settings > Troubleshooting).
+    if cfg.detailedLog then
     -- Run 3: is the whole-skeleton capture on, and does its index follow the rig order (once per player).
     Skeleton.check()
 
@@ -234,6 +236,7 @@ local function step(player, delta)
     else
         s.holdT, s.holdAt, s.holdLogged = nil, nil, false
     end
+    end   -- detailedLog
 
     -- Only measure when something can happen: a grip edge, a trigger edge, or something held / grabbed.
     if not (gripDown or gripUp or trigDown or trigUp or s.phase ~= 'idle') then return end
@@ -364,7 +367,7 @@ local function step(player, delta)
         end
     end
 
-    if s.phase ~= 'idle' and s.t >= s.nextTrack then
+    if cfg.detailedLog and s.phase ~= 'idle' and s.t >= s.nextTrack then
         s.nextTrack = s.t + TRACK_EVERY
         track(dist, trigValue)
     end

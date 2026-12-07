@@ -179,8 +179,10 @@ function H.update(player, delta)
             if cost and cost > 0 and rate > 0 then
                 toNext = (cost - (points % cost)) / rate
             end
-            Log.info('heal_data', 'refill: pool %s / %s points, %.3f points/s, next charge in %s s',
-                Log.n(points), Log.n(max), rate, Log.n(toNext))
+            if require('modules/settings').get().detailedLog then   -- every 2 s while refilling: detailed only
+                Log.info('heal_data', 'refill: pool %s / %s points, %.3f points/s, next charge in %s s',
+                    Log.n(points), Log.n(max), rate, Log.n(toNext))
+            end
         elseif state.poolT and state.poolV and points == state.poolV then
             Log.once('pool-still', 'heal_data', 'refill: pool not moving at %s / %s points (not full)', Log.n(points), Log.n(max))
         end

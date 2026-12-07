@@ -3,3 +3,6 @@
 db.sqlite3
 *.log
 *-status.json
+
+# Built zips (tools\release.ps1).
+dist/
