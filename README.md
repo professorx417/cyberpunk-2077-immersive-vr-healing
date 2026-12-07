@@ -23,8 +23,15 @@ and tested. Step 6, the display (`modules\panel.lua`, drawn from Lua): a panel i
 shows the item's name and the charges, beside the hand on its inside for the MaxDoc and Bounce Back,
 in front of the chest for the Blood Pump, with the live heal amounts, the time to the next charge and a
 stage hint with the game's trigger icon (tested 2026-12-06). A Mod Settings page (`Settings.reds`,
-`modules\settings.lua`) sets the vibration, the grab and use reaches, and the panel's size and place.
-Not done yet: left-handed mirroring, and a setting to switch off the d-pad heal. Pass 1 (commit `2377e7b`) was a logging-only run.
+`modules\settings.lua`) sets the vibration, the grab and use reaches, and the panel's size and place,
+and has a **"D-pad heals"** switch: off, d-pad up no longer heals and only the gestures do (`Heal.reds`
+section 3; the VR port's weapon-wheel quick heal still works). Not done yet: left-handed mirroring.
+
+**Recommended for immersion:** switch off d-pad heals (above), and hide the game's heal icon on the HUD
+with the VR port's own setting: in `cyberpunkvrport\config\vrport.ini` (or the port's in-game VR settings
+panel), set the last number of `hud_element_quick_slots` (the d-pad cluster with the heal icon) and
+`hud_element_consumables` (the game's consumables HUD piece) to `0`. Edit the ini only with the game closed; the port writes it. The panel
+beside your hand shows the charges instead. Pass 1 (commit `2377e7b`) was a logging-only run.
 
 **VR port setting:** the launcher's **"Weapon plane"** box must be **unticked**
 (`xr_weapon_plane_as_scene=1` in `cyberpunkvrport\config\vrport.ini`, the port's default). With it

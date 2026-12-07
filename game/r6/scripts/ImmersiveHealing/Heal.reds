@@ -12,6 +12,14 @@
 //    gestures and looting a healing item never change the button, so they are never affected.
 //    Known edge: a switch in the inventory screen followed by the d-pad within 1 s loses that one d-pad heal.
 //
+// 3. THE D-PAD HEAL CAN BE SWITCHED OFF (2026-12-06; Mod Settings > Immersive Healing > Feel > "D-pad heals").
+//    Releasing d-pad up runs the heal check in five upper-body states (game-2.5.reds: ForceEmptyHandsEvents :594767,
+//    ForceSafeEvents :595044, EmptyHandsEvents :595793, SingleWieldEvents :596330, DualWieldEvents :597246). All five
+//    ask DefaultTransition.CheckActiveConsumable (:259322) first, and nothing else calls it. With the setting off it
+//    answers "no healing item", so the press does nothing: no heal, no HUD flash, no empty sound, no "restricted"
+//    notice (those come from checks after it). Our gestures heal with IHHealDirect and never ask it; the VR port's
+//    weapon-wheel quick heal sends its own request, so it still heals.
+//
 // redscript can't log to a file (knowledge troubleshooting.md), so the CET side reads the counters below and logs.
 
 module ImmersiveHealing
@@ -34,6 +42,27 @@ public let m_ihOwnHeals: Int32;
 
 @addField(EquipmentSystemPlayerData)
 public let m_ihLastSkipped: String;
+
+@addField(EquipmentSystemPlayerData)
+public let m_ihDpadBlocked: Int32;
+
+// The "D-pad heals" setting (Settings.reds); on when the settings service isn't there.
+public static func IHDpadHealsOn() -> Bool {
+  let settings: ref<ImmersiveHealingSettings> = GameInstance.GetScriptableServiceContainer()
+    .GetService(n"ImmersiveHealing.ImmersiveHealingSettings") as ImmersiveHealingSettings;
+  return !IsDefined(settings) || settings.dpadHeals;
+}
+
+// Section 3 above: only the d-pad-up heal checks call this, and only on the frame d-pad up is released.
+@wrapMethod(DefaultTransition)
+protected const final func CheckActiveConsumable(const scriptInterface: ref<StateGameScriptInterface>) -> Bool {
+  if !IHDpadHealsOn() {
+    let data: ref<EquipmentSystemPlayerData> = EquipmentSystem.GetData(scriptInterface.owner);
+    if IsDefined(data) { data.m_ihDpadBlocked += 1; }
+    return false;
+  }
+  return wrappedMethod(scriptInterface);
+}
 
 @addMethod(EquipmentSystemPlayerData)
 private func IHNow() -> Float {
@@ -161,6 +190,13 @@ public func IHWheelSkips() -> Int32 {
 public func IHLastSkipped() -> String {
   let data: ref<EquipmentSystemPlayerData> = EquipmentSystem.GetData(this);
   return IsDefined(data) ? data.m_ihLastSkipped : "";
+}
+
+// D-pad heals blocked by the "D-pad heals" setting, since the game started.
+@addMethod(PlayerPuppet)
+public func IHDpadBlocked() -> Int32 {
+  let data: ref<EquipmentSystemPlayerData> = EquipmentSystem.GetData(this);
+  return IsDefined(data) ? data.m_ihDpadBlocked : -1;
 }
 
 // Heals this mod has requested, since the game started.

@@ -19,6 +19,15 @@ public class ImmersiveHealingSettings extends ScriptableService {
   @runtimeProperty("ModSettings.description", "Buzz the off hand on each stage: a click when you grab, a tap when it is primed, a thump when it heals, two knocks when it can't.")
   public let buzzOn: Bool = true;
 
+  // Read by Heal.reds (DefaultTransition.CheckActiveConsumable), not by the CET side alone: off = d-pad up no longer heals.
+  @runtimeProperty("ModSettings.mod", "Immersive Healing")
+  @runtimeProperty("ModSettings.category", "Feel")
+  @runtimeProperty("ModSettings.category.order", "0")
+  @runtimeProperty("ModSettings.order", "20")
+  @runtimeProperty("ModSettings.displayName", "D-pad heals")
+  @runtimeProperty("ModSettings.description", "On: d-pad up still heals, as in the base game. Off: only the hand gestures heal. The weapon wheel's quick heal still works.")
+  public let dpadHeals: Bool = true;
+
   // ---- Where you grab and use
   @runtimeProperty("ModSettings.mod", "Immersive Healing")
   @runtimeProperty("ModSettings.category", "Where you grab and use")

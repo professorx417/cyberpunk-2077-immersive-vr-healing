@@ -3,14 +3,15 @@
 --             own heal action with no animation, the game's UseConsumableEffector way. (Route A,
 --             IHRequestHeal, sent the d-pad's request and showed the game's heal animation on the VR arm.)
 --   * update() logs the redscript side's counters, since redscript can't log to a file: heals this mod requested,
---     and heal requests held back after a weapon-wheel switch (the wheel's switch no longer heals).
+--     heal requests held back after a weapon-wheel switch (the wheel's switch no longer heals), and d-pad heals
+--     blocked by the "D-pad heals" setting.
 
 local Log = require('modules/log')
 local Amount = require('modules/heal_amount')
 
 local H = {}
 
-local seen = { skips = nil, own = nil }
+local seen = { skips = nil, own = nil, dpad = nil }
 
 local function call(player, method)
     local ok, v = pcall(function() return player[method](player) end)
@@ -49,10 +50,14 @@ function H.update(player)
     if seen.own ~= nil and seen.own >= 0 and own and own > seen.own then
         Log.info('heal', 'own heal requests so far: %d', own)
     end
-    seen.skips, seen.own = skips, own
+    local dpad = call(player, 'IHDpadBlocked')
+    if seen.dpad ~= nil and seen.dpad >= 0 and dpad and dpad > seen.dpad then
+        Log.info('heal', 'D-PAD HEAL BLOCKED by the "D-pad heals" setting (%d so far)', dpad)
+    end
+    seen.skips, seen.own, seen.dpad = skips, own, dpad
 end
 
 -- A new player (a save loaded): the counters live on the player's equipment data, so read them fresh.
-function H.reset() seen = { skips = nil, own = nil } end
+function H.reset() seen = { skips = nil, own = nil, dpad = nil } end
 
 return H

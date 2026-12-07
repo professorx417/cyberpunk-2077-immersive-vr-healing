@@ -15,6 +15,7 @@ local READ_EVERY = 0.5
 -- name in Settings.reds -> { default, centimetres? }
 local FIELDS = {
     buzzOn = { true },
+    dpadHeals = { true },   -- used by Heal.reds itself; read here only so the log shows it
     chestReach = { 12.0, true },
     chestForward = { 0.0, true },
     chestUp = { 0.0, true },
