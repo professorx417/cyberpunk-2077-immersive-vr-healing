@@ -57,6 +57,12 @@ ticked, the Bounce Back is drawn see-through: the hand shows through it (tested 
 
 This folder is the only place the mod's files are edited; the game folder only links to them.
 
+## Licence
+
+MIT (see `LICENSE`), for the mod's own code and docs. One exception: the hand poses in `modules\poses.lua` are
+values sampled from Cyberpunk 2077's own heal animations. They belong to CD Projekt RED and are not covered by the
+MIT licence.
+
 ## Logs
 
 `immersive-healing-live.log` beside `init.lua` is flushed line by line, so it survives a game
