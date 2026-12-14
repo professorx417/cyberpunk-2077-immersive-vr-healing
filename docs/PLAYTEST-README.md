@@ -9,7 +9,7 @@ This is a playtest build. Thank you for trying it. Please report what feels wron
 
 ## What you need
 
-- **Cyberpunk VR Port 0.2.7 or later** (tested on 0.2.8).
+- **Cyberpunk VR Port 0.2.7 or later** (tested on 0.3.0 with game 2.51, and on 0.2.8 with game 2.5).
 - **Cyber Engine Tweaks**, **redscript**, **RED4ext** and **Codeware**. Without Codeware the panel loses the
   game's own frame and gets a plain one.
 - **Mod Settings** (recommended). It adds the Immersive Healing page to the game's settings, where everything

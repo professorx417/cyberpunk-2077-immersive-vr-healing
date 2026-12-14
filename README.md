@@ -13,7 +13,8 @@ Bounce Back), a solid thump when the heal works (all three). A failure (no charg
 refusing) is two strong knocks, on the trigger pull. The MaxDoc's trigger away from the mouth is a
 check: one tap if it's ready, the two knocks if it would fail.
 
-**Status: steps 1-6 done; works on VR port 0.2.8 (tested 2026-12-06).** A successful gesture heals with the game's own heal action,
+**Status: steps 1-6 done; works on game 2.51 with VR port 0.3.0 (tested 2026-12-14; before that on 2.5 with
+port 0.2.8, 2026-12-06).** A successful gesture heals with the game's own heal action,
 switching healing items on the VR port's weapon wheel no longer spends a charge, and the off-hand
 trigger doesn't aim while a healing item is out or the Blood Pump is grabbed. The equipped MaxDoc or
 Bounce Back is shown in the off hand: the real item, put in the `WeaponLeft` slot (`Hold.reds`) and
@@ -46,7 +47,7 @@ ticked, the Bounce Back is drawn see-through: the hand shows through it (tested 
   - Check the Lua too with `tools\lint-lua.ps1` (syntax errors; `-Warnings` for more). It uses the Lua
     language server from VS Code's Lua extension.
 - **Needs:** Cyber Engine Tweaks, redscript, RED4ext, Codeware, and the Cyberpunk VR Port 0.2.7 or later (tested on
-  0.2.8) for the hand, head and controller functions. The mod logs which port functions are missing and keeps running
+  0.3.0 with game 2.51) for the hand, head and controller functions. The mod logs which port functions are missing and keeps running
   without them. Mod Settings is optional (the settings page). Checked 2026-12-06: the three `.reds` files compile
   against the vanilla game scripts alone; the Lua needs Codeware only for the panel's game frame
   (`inkImage.SetNineSliceScale`; without it, a plain frame).
