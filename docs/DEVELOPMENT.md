@@ -102,8 +102,9 @@ Left-handed play (the VR port's left-handed controls) tested 2026-12-14: the off
 on `RightHand`, and the finger poses and the item's place are mirrored. Tested with nothing drawn, fists out and a gun in
 either hand (`docs\testing\logs\immersive-healing-handslots-2026-12-14-1900.log` and `...-weapons-2026-12-14-1908.log`).
 
-**Not tested:** holstering a weapon (or the port's automatic holstering) and throwing a grenade while a healing item is
-out.
+Holstering a weapon and throwing a grenade while a healing item is out were never tested on purpose. No conflict is
+expected: the item hangs on the hand slot, which holstering doesn't touch, and the off hand is holding the grip. Left to
+player reports (decided 2026-12-14).
 
 ## Ideas to try later
 

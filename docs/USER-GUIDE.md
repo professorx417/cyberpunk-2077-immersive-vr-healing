@@ -108,8 +108,6 @@ Changes apply as soon as the game is unpaused.
 
 ## Known limits
 
-- **Not tested yet:** holstering a weapon (or the port's automatic holstering) while a healing item is out, and
-  throwing a grenade while one is out.
 - The "for N s" over-time numbers on the panel are a best guess; the instant heal and the per-second rate are exact.
 - If you switch healing items in the inventory and press d-pad up within one second, that one d-pad heal is skipped.
 

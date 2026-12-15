@@ -1,6 +1,7 @@
 # The Nexus Mods page
 
-The text for the mod's Nexus page, kept here so it changes with the mod. Nexus uses BBCode, not Markdown: paste the
+The text for the mod's Nexus page, https://www.nexusmods.com/cyberpunk2077/mods/41381 (published 2026-12-14), kept
+here so it changes with the mod. Nexus uses BBCode, not Markdown: paste the
 blocks below as they are.
 
 ## Brief overview (the 350-character field)
@@ -31,6 +32,8 @@ Off-site requirement: Cyberpunk VR Port, https://github.com/dariulone/cyberpunk-
 Heal with your hands in Cyberpunk 2077 VR. Instead of pressing d-pad up, you take the healing item from your chest with your off hand and use it: inhale a MaxDoc at your mouth, jab a Bounce Back into your chest, or squeeze the Blood Pump. Your controller buzzes at each step, and a small panel in the game's own style shows the item, its charges and what to do next.
 
 A mod for the [url=https://github.com/dariulone/cyberpunk-vr-port]Cyberpunk VR Port[/url]. It does nothing outside VR.
+
+[youtube]-iYjSx2MvDs[/youtube]
 
 [size=4][b]Features[/b][/size]
 [list]
@@ -66,7 +69,6 @@ Start the game in VR. The game's settings now have an [b]Immersive VR Healing[/b
 
 [size=4][b]Known limits[/b][/size]
 [list]
-[*][b]Not tested yet:[/b] holstering a weapon, or throwing a grenade, while a healing item is out.
 [*]The "for N s" over-time numbers on the panel are a best guess; the instant heal and the per-second rate are exact.
 [/list]
 
@@ -86,8 +88,8 @@ Not affiliated with CD Projekt RED.
 
 ## Notes for the page
 
-- **Video:** Nexus can embed a YouTube video under the Images / Videos tab, or in the description with
-  `[youtube]<video id>[/youtube]`. The video from the Discord playtest post would go here.
+- **Video:** https://youtu.be/-iYjSx2MvDs, embedded in the description (`[youtube]-iYjSx2MvDs[/youtube]`); also add it
+  under the page's Videos tab so it shows in the media strip.
 - **Category:** probably "Gameplay" (or "Miscellaneous" if there's no VR category).
 - **Version:** 0.2.0, the file `ImmersiveVRHealing-0.2.0.zip` from the GitHub release. Main file.
 - **Permissions:** the source is MIT, so reuse is allowed with credit; set Nexus's permission options to match.

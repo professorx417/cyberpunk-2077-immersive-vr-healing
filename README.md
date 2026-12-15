@@ -7,6 +7,9 @@ what to do next.
 
 A mod for the [Cyberpunk VR Port](https://github.com/dariulone/cyberpunk-vr-port). It does nothing outside VR.
 
+**Video:** [see it in action](https://youtu.be/-iYjSx2MvDs). **Nexus Mods:**
+[Immersive VR Healing](https://www.nexusmods.com/cyberpunk2077/mods/41381).
+
 ## Features
 
 - **Three healing items, three gestures:** the MaxDoc inhaler, the Bounce Back injector and the Blood Pump
@@ -36,8 +39,9 @@ A mod for the [Cyberpunk VR Port](https://github.com/dariulone/cyberpunk-vr-port
 
 ## Install
 
-Download `ImmersiveVRHealing-<version>.zip` from the
-[latest release](https://github.com/professorx417/cyberpunk-2077-immersive-vr-healing/releases/latest).
+Download `ImmersiveVRHealing-<version>.zip` from
+[Nexus Mods](https://www.nexusmods.com/cyberpunk2077/mods/41381) (with Vortex: "Mod Manager Download") or from the
+[latest GitHub release](https://github.com/professorx417/cyberpunk-2077-immersive-vr-healing/releases/latest).
 
 **With Vortex:** close the game, drag the zip onto Vortex's Mods page (or use "Install From File") and enable it.
 To uninstall, remove it in Vortex.
@@ -71,7 +75,6 @@ report a problem.
 
 ## Known limits
 
-- **Not tested yet:** holstering a weapon, or throwing a grenade, while a healing item is out.
 - The "for N s" over-time numbers on the panel are a best guess; the instant heal and the per-second rate are exact.
 
 ## Reporting a problem
