@@ -1,11 +1,11 @@
-# Immersive Healing 0.1.0 (playtest)
+# Immersive Healing 0.2.0
 
 Heal with your hands in Cyberpunk 2077 VR. Instead of pressing d-pad up, you take the healing item from your chest
 with your off hand (the hand that doesn't hold your gun) and use it: inhale a MaxDoc at your mouth, jab a Bounce
 Back into your chest, or squeeze the Blood Pump. Your controller buzzes at each step, and a small panel beside your
 hand shows the item, its charges and what to do next.
 
-This is a playtest build. Thank you for trying it. Please report what feels wrong, not only what breaks.
+Thank you for trying it. Please report what feels wrong, not only what breaks.
 
 ## What you need
 
@@ -18,11 +18,18 @@ This is a playtest build. Thank you for trying it. Please report what feels wron
 
 ## Install
 
+**With Vortex:** close the game, drag the zip onto Vortex's Mods page (or use "Install From File"), then enable
+and deploy it. Start the game in VR.
+
+**By hand:**
 1. Close the game.
-2. Open the zip. It contains a `bin` folder, an `r6` folder and this README.
+2. Open the zip. It contains a `bin` folder and an `r6` folder.
 3. Copy `bin` and `r6` into your Cyberpunk 2077 folder (the one that already has `bin` and `r6`), merging the
    folders. Nothing existing is replaced; the mod only adds its own `ImmersiveHealing` folders.
 4. Start the game in VR.
+
+This guide, the changelog and the licence are in the mod's folder,
+`bin\x64\plugins\cyber_engine_tweaks\mods\ImmersiveHealing\`.
 
 To check it loaded: the game's settings should have an **Immersive Healing** page (with Mod Settings), and the file
 `bin\x64\plugins\cyber_engine_tweaks\mods\ImmersiveHealing\immersive-healing-live.log` appears once you're in game.
@@ -101,7 +108,6 @@ Changes apply as soon as the game is unpaused.
 
 ## Known limits
 
-- **Left-handed play** hasn't been tested. The mod should use your right hand as the off hand; tell us how it goes.
 - **Not tested yet:** holstering a weapon (or the port's automatic holstering) while a healing item is out, and
   throwing a grenade while one is out.
 - The "for N s" over-time numbers on the panel are a best guess; the instant heal and the per-second rate are exact.
@@ -118,6 +124,11 @@ Please send:
 
 ## Uninstall
 
-Delete these two folders and this README from your Cyberpunk 2077 folder:
+**With Vortex:** disable or remove the mod and deploy.
+
+**By hand:** delete these two folders from your Cyberpunk 2077 folder:
 - `bin\x64\plugins\cyber_engine_tweaks\mods\ImmersiveHealing`
 - `r6\scripts\ImmersiveHealing`
+
+The mod writes its log files into its own folder while you play, so after removing it with Vortex that folder may
+stay behind with only the logs in it. It's safe to delete.

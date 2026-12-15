@@ -1,91 +1,98 @@
-﻿# immersive-healing
+﻿# Immersive Healing
 
-Heal in VR with your off hand instead of the d-pad. Each heal goes **grab -> prime -> action**. The
-grab is an off-hand grip at the center of the chest, which takes out the equipped healing item:
-- the **MaxDoc inhaler** is primed at the mouth; the trigger is the action;
-- the **Bounce Back injector** is primed by holding the trigger (anywhere, even at the chest); pulling
-  it at least 20 cm away and pushing it back into the chest is the action;
-- the **Blood Pump** cyberware is grabbed the same way; its trigger is the prime and the action at once.
+Heal with your hands in Cyberpunk 2077 VR. Instead of pressing d-pad up, you take the healing item from your chest
+with your off hand and use it: inhale a MaxDoc at your mouth, jab a Bounce Back into your chest, or squeeze the Blood
+Pump. Your controller buzzes at each step, and a small panel in the game's own style shows the item, its charges and
+what to do next.
 
-All three share the game's one heal count, and all three are held only while the grip is held. The off
-hand buzzes on each stage: a sharp click on the grab (all three), a light tap on the prime (MaxDoc,
-Bounce Back), a solid thump when the heal works (all three). A failure (no charges, or the game
-refusing) is two strong knocks, on the trigger pull. The MaxDoc's trigger away from the mouth is a
-check: one tap if it's ready, the two knocks if it would fail.
+A mod for the [Cyberpunk VR Port](https://github.com/dariulone/cyberpunk-vr-port). It does nothing outside VR.
 
-**Status: steps 1-6 done; works on game 2.51 with VR port 0.3.0 (tested 2026-12-14; before that on 2.5 with
-port 0.2.8, 2026-12-06).** A successful gesture heals with the game's own heal action,
-switching healing items on the VR port's weapon wheel no longer spends a charge, and the off-hand
-trigger doesn't aim while a healing item is out or the Blood Pump is grabbed. The equipped MaxDoc or
-Bounce Back is shown in the off hand: the real item, put in the `WeaponLeft` slot (`Hold.reds`) and
-placed in the palm where the game's heal animation holds it, with finger poses from that animation
-(thumb extended = not pressed, thumb down = pressed). Step 5, the buzzes (`modules\buzz.lua`), is done
-and tested. Step 6, the display (`modules\panel.lua`, drawn from Lua): a panel in the game's own style
-shows the item's name and the charges, beside the hand on its inside for the MaxDoc and Bounce Back,
-in front of the chest for the Blood Pump, with the live heal amounts, the time to the next charge and a
-stage hint with the game's trigger icon (tested 2026-12-06). A Mod Settings page (`Settings.reds`,
-`modules\settings.lua`) sets the vibration, the grab and use reaches, and the panel's size and place,
-and has a **"D-pad heals"** switch: off, d-pad up no longer heals and only the gestures do (`Heal.reds`
-section 3; the VR port's weapon-wheel quick heal still works). Not done yet: left-handed mirroring.
+## Features
 
-**Recommended for immersion:** switch off d-pad heals (above), and hide the game's heal icon on the HUD
-with the VR port's own setting: in `cyberpunkvrport\config\vrport.ini` (or the port's in-game VR settings
-panel), set the last number of `hud_element_quick_slots` (the d-pad cluster with the heal icon) and
-`hud_element_consumables` (the game's consumables HUD piece) to `0`. Edit the ini only with the game closed; the port writes it. The panel
-beside your hand shows the charges instead. Pass 1 (commit `2377e7b`) was a logging-only run.
+- **Three healing items, three gestures:** the MaxDoc inhaler, the Bounce Back injector and the Blood Pump
+  cyberware. All three use the game's own heal action, so charges, cooldowns, perks and heal amounts work exactly as
+  with the d-pad.
+- **The real item in your hand**, held where the game's own heal animation holds it, with matching finger poses.
+- **Left-handed play:** with the VR port's left-handed controls, your right hand does it all, mirrored.
+- **Buzzes at each step:** a click when you grab, a tap when it's ready, a stronger buzz when it heals, two knocks
+  when it can't.
+- **A panel beside your hand** with the item's name, its charges, the time to the next charge, how much it heals,
+  and the next step with the game's trigger icon.
+- **D-pad heal off switch:** heal with your hands only. The VR port's weapon-wheel quick heal still works.
+- **Mod Settings page** for the reaches, the buzzes and the panel's size and place.
+- Switching healing items on the VR port's weapon wheel no longer uses a charge.
 
-**VR port setting:** the launcher's **"Weapon plane"** box must be **unticked**
-(`xr_weapon_plane_as_scene=1` in `cyberpunkvrport\config\vrport.ini`, the port's default). With it
-ticked, the Bounce Back is drawn see-through: the hand shows through it (tested 2026-12-06).
+## Requirements
 
-- **Prefix:** `ImmersiveHealing` (CET mod folder, redscript module, added fields and methods `m_ih...` / `IH...`,
-  log lines)
-- **Parts:**
-  - CET Lua at `game\bin\x64\plugins\cyber_engine_tweaks\mods\ImmersiveHealing\`
-  - redscript at `game\r6\scripts\ImmersiveHealing\` (`Heal.reds`). Run `tools\lint.ps1` before every
-    launch: one redscript error disables every script mod.
-  - Check the Lua too with `tools\lint-lua.ps1` (syntax errors; `-Warnings` for more). It uses the Lua
-    language server from VS Code's Lua extension.
-- **Needs:** Cyber Engine Tweaks, redscript, RED4ext, Codeware, and the Cyberpunk VR Port 0.2.7 or later (tested on
-  0.3.0 with game 2.51) for the hand, head and controller functions. The mod logs which port functions are missing and keeps running
-  without them. Mod Settings is optional (the settings page). Checked 2026-12-06: the three `.reds` files compile
-  against the vanilla game scripts alone; the Lua needs Codeware only for the panel's game frame
-  (`inkImage.SetNineSliceScale`; without it, a plain frame).
-- **Playtest zip:** `tools\release.ps1 -Version <x.y.z>` builds `dist\ImmersiveHealing-<x.y.z>.zip` from committed
-  files (game folder layout, plus `docs\PLAYTEST-README.md` as `ImmersiveHealing-README.md`), after both checks.
-  "Detailed log" (Mod Settings > Troubleshooting) switches the research logging back on.
+- Cyberpunk 2077 (tested on 2.51)
+- [Cyberpunk VR Port](https://github.com/dariulone/cyberpunk-vr-port) 0.2.7 or later (tested on 0.3.0)
+- [Cyber Engine Tweaks](https://www.nexusmods.com/cyberpunk2077/mods/107)
+- [redscript](https://www.nexusmods.com/cyberpunk2077/mods/1511)
+- [RED4ext](https://www.nexusmods.com/cyberpunk2077/mods/2380)
+- [Codeware](https://www.nexusmods.com/cyberpunk2077/mods/7780) (without it the panel loses the game's frame and gets
+  a plain one)
+- [Mod Settings](https://www.nexusmods.com/cyberpunk2077/mods/4885) (recommended: without it the mod uses its
+  defaults and nothing can be changed, including switching the d-pad heal off)
 
-This folder is the only place the mod's files are edited; the game folder only links to them.
+## Install
+
+**With Vortex:** drag the zip onto Vortex's Mods page (or use "Install From File"), then enable and deploy it. To
+uninstall, disable or remove it and deploy.
+
+**By hand:** close the game, then copy the zip's `bin` and `r6` folders into your Cyberpunk 2077 folder, merging the
+folders. Nothing existing is replaced; the mod only adds its own `ImmersiveHealing` folders. To uninstall, delete
+`bin\x64\plugins\cyber_engine_tweaks\mods\ImmersiveHealing` and `r6\scripts\ImmersiveHealing`.
+
+Then start the game in VR. The game's settings now have an **Immersive Healing** page (with Mod Settings). The
+version you're running is in the first line of the mod's log, and the [changelog](CHANGELOG.md) lists what changed.
+
+## How to heal
+
+Everything uses your **off hand**, which must be empty. Put it on the middle of your chest and squeeze the **grip**
+to take out the healing item you have equipped. Keep squeezing to hold it; let go and it goes back.
+
+- **MaxDoc:** bring it to your mouth and pull the **trigger**.
+- **Bounce Back:** hold the **trigger** to prime it, pull it at least 20 cm away from your chest, then jab it back in.
+- **Blood Pump:** squeeze the grip at your chest to take hold of it, then pull the **trigger**.
+
+The [user guide](docs/USER-GUIDE.md) has the details: every buzz, every setting with its default, and how to
+report a problem.
+
+## Recommended VR port settings
+
+- **Weapon plane: unticked** in the VR port's launcher (its default). With it ticked, the Bounce Back is drawn
+  see-through.
+- **For the most immersion:** switch **D-pad heals** off in the mod's settings, and hide the game's d-pad heal icon in
+  the VR port's in-game VR settings, HUD section: switch off **Quick slots** and **Consumables**. The panel beside
+  your hand shows the charges instead.
+
+## Known limits
+
+- **Not tested yet:** holstering a weapon, or throwing a grenade, while a healing item is out.
+- The "for N s" over-time numbers on the panel are a best guess; the instant heal and the per-second rate are exact.
+
+## Reporting a problem
+
+Open an issue with both log files from `bin\x64\plugins\cyber_engine_tweaks\mods\ImmersiveHealing\`
+(`immersive-healing-live.log` and `immersive-healing-live.prev.log`; each game start replaces them, so copy them
+first), what you did and what you expected, your VR port version, and whether you play left-handed.
+
+## Building from source
+
+The mod is plain CET Lua and redscript: the files under `game\` are the mod, laid out as in the game folder. See
+[docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) for how it works, the checks to run before a launch, and how the release
+zip is built.
+
+## Credits
+
+- The [Cyberpunk VR Port](https://github.com/dariulone/cyberpunk-vr-port) by dariulone, whose hand, head, haptics
+  and world-panel functions this mod is built on.
+- The frameworks above, by their authors.
 
 ## Licence
 
-MIT (see `LICENSE`), for the mod's own code and docs. One exception: the hand poses in `modules\poses.lua` are
-values sampled from Cyberpunk 2077's own heal animations. They belong to CD Projekt RED and are not covered by the
-MIT licence.
+MIT (see [LICENSE](LICENSE)), for the mod's own code and docs. One exception: the hand poses in
+`game\bin\x64\plugins\cyber_engine_tweaks\mods\ImmersiveHealing\modules\poses.lua` are values sampled from Cyberpunk
+2077's own heal animations. They belong to CD Projekt RED and are not covered by the MIT licence.
 
-## Logs
-
-`immersive-healing-live.log` beside `init.lua` is flushed line by line, so it survives a game
-crash. The previous launch's copy is `immersive-healing-live.prev.log`. This is the same method
-Samurai Tablet uses: see `C:\Modding\cp2077\knowledge\troubleshooting.md`, "CET's scripting.log loses
-its last 9-15 seconds". Both files are git-ignored.
-
-## Ideas to try later
-
-- **The next-charge timer as a background fill** (user, 2026-12-06; the countdown text already does the job, so
-  only if it's cheap). The panel's background fills left to right as the next charge refills (progress = pool
-  points into the current charge / points per charge). Wanted look: a second copy of the notched
-  `tooltip_side_bg` fill in a brighter tint, clipped to the progress width, so it fills with the panel's own
-  shape. Not checked: whether ink's clipping / mask widgets work when created from Lua and when the panel is a
-  VR port world marker. Fallback if clipping doesn't work: a plain rectangle that stops just short of the notch.
-
-## Background
-
-- Research, with sources: `C:\Modding\cp2077\reference\immersive-healing\RESEARCH.md`
-- Shared facts with proof: `C:\Modding\cp2077\knowledge` (`game-data.md` "Healing", `vr-port.md`)
-
-## Use
-
-    C:\Modding\cp2077\modlink.cmd on immersive-healing
-    C:\Modding\cp2077\modlink.cmd off immersive-healing
-    C:\Modding\cp2077\modlink.cmd status
+Not affiliated with CD Projekt RED.

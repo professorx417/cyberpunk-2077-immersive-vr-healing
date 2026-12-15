@@ -4,14 +4,16 @@
 --   modules\gestures.lua     grab at the chest, prime, use: the off hand's grip and trigger, the chest and mouth
 --   modules\body.lua         the chest point (from the head) the grabs are measured against
 --   modules\heal.lua         the heal (Heal.reds IHHealDirect) and the redscript side's counters, logged
---   modules\held.lua, hand.lua, poses.lua   the item in the off hand (WeaponLeft slot) and the finger poses
+--   modules\held.lua, hand.lua, poses.lua   the item in the off hand (its LeftHand / RightHand slot) and the finger
+--                            poses, mirrored for a left-handed player's right hand
 --   modules\buzz.lua         the vibration hints
 --   modules\panel.lua        the panel beside the hand (name, charges, timer, heal amounts, next step)
 --   modules\heal_data.lua    the equipped item, charges, refill, and whether the game would refuse a heal
 --   modules\settings.lua     the Mod Settings page (r6\scripts\ImmersiveHealing\Settings.reds)
 --   modules\vrport.lua       the VR port's functions, called from Lua (no redscript declarations)
 --   modules\game_events.lua  when the game itself heals, logged
--- Research only, logged with "Detailed log" on (Mod Settings > Troubleshooting): body positions in
+-- Research only, logged with "Detailed log" on (Mod Settings > Troubleshooting): modules\slots.lua (the
+-- attachment slots V can hold an item in, once per game start), body positions in
 -- gestures.lua / body.lua, modules\skeleton.lua (every bone; switches on the port's bone capture),
 -- modules\heal_amount.lua (heal amounts sampled over time, TweakDB walk), heal_data's refill samples.
 -- Research behind it: C:\Modding\cp2077\reference\immersive-healing\RESEARCH.md
@@ -21,7 +23,7 @@
 -- immersive-healing-live.log and immersive-healing-live.prev.log (below), CET's own log and db.sqlite3.
 
 -- The version, in the log's first line. tools\release.ps1 checks it matches the zip it builds.
-local VERSION = '0.1.0'
+local VERSION = '0.2.0'
 
 -- THE CRASH-PROOF LOG, as in Samurai Tablet (knowledge\troubleshooting.md: "CET's scripting.log loses
 -- its last 9-15 seconds when the game crashes"). Everything this mod prints also goes to
@@ -58,6 +60,7 @@ local Heal = require('modules/heal')
 local Amount = require('modules/heal_amount')
 local Panel = require('modules/panel')
 local Settings = require('modules/settings')
+local Slots = require('modules/slots')
 
 local started = false   -- the first frame with a player has run its checks
 
@@ -89,6 +92,8 @@ registerForEvent('onUpdate', function(delta)
     end
     -- The player's Mod Settings choices first, so every step below uses this frame's values.
     Log.guard('settings', Settings.update, delta)
+    -- Research: V's attachment slots, once per game start, only with "Detailed log" on.
+    if Settings.get().detailedLog then Log.guard('slots', Slots.report, player) end
     Log.guard('heal_data', HealData.update, player, delta)
     Log.guard('heal', Heal.update, player)
     Log.guard('gestures', Gestures.update, player, delta)

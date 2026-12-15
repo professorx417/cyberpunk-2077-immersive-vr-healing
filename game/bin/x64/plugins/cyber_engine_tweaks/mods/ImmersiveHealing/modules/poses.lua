@@ -32,7 +32,17 @@
 -- History: the first press poses (injector 0.667 s, inhaler 0.733 s), then (0.600 s / 0.400 s) whole-frame, had the
 -- injector the wrong way round (thumb down when unpressed) and the inhaler barely moving (both inhaler frames were
 -- after the thumb had come down).
--- Left hand only: a left-handed player's off hand (the right) needs these mirrored, not done yet.
+-- THE RIGHT HAND (a left-handed player's off hand, 2026-12-14): the poses below are the left hand's, turned into the
+-- right hand's the way the VR port does it for its own grips:
+--   * finger bones: the same quaternion under the right hand's name (P.boneFor). The two skeletons' finger bones
+--     "differ only in the prefix" (port 0.3.0 mods\cet\CyberpunkVRPort_Reload\reload\reload.lua:163-171, forHand;
+--     the same in rust\crates\cvr-ffi\src\mechanics\reload_core.rs:230, for_hand);
+--   * the item's place in the hand (P.placeFor): "Behaviour-mirrored wrists have opposite local translations. The
+--     item also needs a half-turn about its own X to retain its visible orientation" (port 0.3.0
+--     mods\cet\CyberpunkVRPort_TacticalBelt\grenade\grenade.lua:1139-1145: x,y,z -> -x,-y,-z; i,j,k,w -> w,k,-j,-i,
+--     which is q x (a half-turn about X)).
+-- The port measured that rule on its grenades between the wrist bones; ours is between the LeftHand / RightHand
+-- attachment slots, which follow the same bones. Not yet checked in the headset for our two items.
 
 local P = {}
 
@@ -111,5 +121,25 @@ P.inhaler = {
     hold = { fingers = join(inhalerGrip, inhalerThumbUp), item = inhalerItem },
     press = { fingers = join(inhalerGrip, inhalerThumbDown), item = inhalerItem },
 }
+
+-- A finger bone's name for the off hand: off 0 = left (as written), 1 = right ("LeftHandIndex1" -> "RightHandIndex1",
+-- "LeftInHandThumb" -> "RightInHandThumb").
+function P.boneFor(off, name)
+    if off == 1 and string.sub(name, 1, 4) == 'Left' then return 'Right' .. string.sub(name, 5) end
+    return name
+end
+
+-- The item's place in the off hand: the left hand's as written; for the right hand mirrored (see the top).
+local mirrored = setmetatable({}, { __mode = 'k' })
+function P.placeFor(off, place)
+    if off ~= 1 or not place then return place end
+    local m = mirrored[place]
+    if not m then
+        local p, q = place.pos, place.rot
+        m = { pos = { -p[1], -p[2], -p[3] }, rot = { q[4], q[3], -q[2], -q[1] } }
+        mirrored[place] = m
+    end
+    return m
+end
 
 return P

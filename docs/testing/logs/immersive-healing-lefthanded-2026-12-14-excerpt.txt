@@ -1,0 +1,17 @@
+Excerpt of immersive-healing-live.log, left-handed test of 2026-12-14 17:51-17:54 (game 2.51, VR port 0.3.0).
+The original log file was overwritten by two later game starts (18:31, 18:33) before it could be copied.
+These lines were read from it at 17:55 by the immersive-healing chat and are transcribed exactly from that reading.
+
+17:52:11    87.260 [ImmersiveHealing] gestures: off hand is the RIGHT hand (left-handed mode true)
+17:52:28   103.726 [ImmersiveHealing] held: AddItemToSlot(Items.FirstAidWhiffV2, AttachmentSlots.WeaponRight) for the inhaler returned true
+17:52:28   103.726 [ImmersiveHealing] hand: pose inhaler hold on the right hand (19 of 19 bones matched)
+17:52:28   103.741 [ImmersiveHealing] held: the inhaler is in WeaponRight (Items.FirstAidWhiffV2), 0.02 s after the request
+17:53:37   172.809 [ImmersiveHealing] gestures: GRIP DOWN: chest=0.187 m (chestBone 0.413) mouth=0.266 m equipped=Items.FirstAidWhiffV2 kind=inhaler portHolds=false WeaponLeft=Items.Preset_Shingen_Prototype WeaponRight=empty
+17:53:45   181.135 [ImmersiveHealing] gestures: GRIP DOWN: chest=0.097 m (chestBone 0.274) mouth=0.216 m equipped=Items.FirstAidWhiffV2 kind=inhaler portHolds=false WeaponLeft=empty WeaponRight=Items.w_melee_004__fists_a
+17:53:45   181.136 [ImmersiveHealing] held: the off hand's own slot is taken (WeaponRight holds Items.w_melee_004__fists_a): the inhaler hangs on WeaponLeft instead
+17:53:45   181.136 [ImmersiveHealing] held: AddItemToSlot(Items.FirstAidWhiffV2, AttachmentSlots.WeaponLeft) for the inhaler returned true
+17:53:45   181.152 [ImmersiveHealing] held: the inhaler is in WeaponLeft (Items.FirstAidWhiffV2), 0.02 s after the request
+17:53:46   182.482 [ImmersiveHealing] heal: HEALED (inhaler): the item's own heal action ran (route B, no animation)
+
+Earlier run, same day, 16:44 (before the free-slot change), from the then-current log, transcribed the same way:
+16:44:41   409.481 [ImmersiveHealing] held: NOT taking out the inhaler: AttachmentSlots.WeaponRight already holds Items.w_melee_004__fists_a
