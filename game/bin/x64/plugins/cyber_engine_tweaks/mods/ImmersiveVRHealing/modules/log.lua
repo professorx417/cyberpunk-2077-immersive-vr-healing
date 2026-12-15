@@ -1,5 +1,5 @@
--- Log lines in one shape: "[ImmersiveHealing] <area>: <text>". print() is the crash-proof one set in
--- init.lua, so every line lands in immersive-healing-live.log at once.
+-- Log lines in one shape: "[ImmersiveVRHealing] <area>: <text>". print() is the crash-proof one set in
+-- init.lua, so every line lands in immersive-vr-healing-live.log at once.
 --
 -- guard() runs a step inside pcall: an error is logged (once per distinct message, so a broken step
 -- every frame doesn't flood the log) instead of stopping the mod.
@@ -10,7 +10,7 @@ local seenErrors = {}
 
 function L.info(area, fmt, ...)
     local text = select('#', ...) > 0 and string.format(fmt, ...) or fmt
-    print('[ImmersiveHealing] ' .. area .. ': ' .. text)
+    print('[ImmersiveVRHealing] ' .. area .. ': ' .. text)
 end
 
 -- Once per key: for things worth one line, not one per frame.

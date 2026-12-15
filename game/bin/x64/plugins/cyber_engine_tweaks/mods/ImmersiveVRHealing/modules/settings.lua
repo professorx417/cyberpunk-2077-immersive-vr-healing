@@ -1,4 +1,4 @@
--- The player's settings (2026-12-06), from the Mod Settings menu: r6\scripts\ImmersiveHealing\Settings.reds,
+-- The player's settings (2026-12-06), from the Mod Settings menu: r6\scripts\ImmersiveVRHealing\Settings.reds,
 -- a ScriptableService whose fields Mod Settings fills in. Read every READ_EVERY seconds through the scriptable
 -- service container; the defaults below apply until it is found (or without Mod Settings, when the class keeps its
 -- own defaults, the same as these). Distances arrive in centimetres and are kept here in metres.
@@ -9,7 +9,7 @@ local Log = require('modules/log')
 
 local S = {}
 
-local SERVICE = 'ImmersiveHealing.ImmersiveHealingSettings'
+local SERVICE = 'ImmersiveVRHealing.ImmersiveVRHealingSettings'
 local READ_EVERY = 0.5
 
 -- name in Settings.reds -> { default, centimetres? }
@@ -48,7 +48,7 @@ local function read()
     local svc = service()
     if (svc ~= nil) ~= s.found then
         s.found = svc ~= nil
-        Log.info('settings', s.found and 'settings found (Mod Settings menu > Immersive Healing)'
+        Log.info('settings', s.found and 'settings found (Mod Settings menu > Immersive VR Healing)'
             or 'settings service not found: using the defaults')
     end
     if not svc then return end

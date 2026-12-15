@@ -1,4 +1,4 @@
-# Developing Immersive Healing
+# Developing Immersive VR Healing
 
 Notes for working on the mod: how it is built, the checks to run, and where the research lives. For what the mod
 does and how to install it, see the [README](../README.md).
@@ -14,7 +14,7 @@ the equipped healing item:
 
 All three share the game's one heal count, and all three are held only while the grip is held.
 
-- **The heal** is the game's own heal action (`Heal.reds`, `IHHealDirect`), so charges, cooldowns, perks and the
+- **The heal** is the game's own heal action (`Heal.reds`, `IVHHealDirect`), so charges, cooldowns, perks and the
   heal amounts all behave as with the d-pad. Switching healing items on the VR port's weapon wheel no longer spends a
   charge (`Heal.reds` section 2), and the off-hand trigger doesn't aim while a healing item is out or the Blood Pump
   is grabbed.
@@ -41,11 +41,11 @@ All three share the game's one heal count, and all three are held only while the
 
 ## Parts
 
-- **Prefix:** `ImmersiveHealing` (CET mod folder, redscript module, added fields and methods `m_ih...` / `IH...`,
+- **Prefix:** `ImmersiveVRHealing` (CET mod folder, redscript module, added fields and methods `m_ivh...` / `IVH...`,
   log lines).
-- **CET Lua** at `game\bin\x64\plugins\cyber_engine_tweaks\mods\ImmersiveHealing\`: `init.lua` lists every module and
+- **CET Lua** at `game\bin\x64\plugins\cyber_engine_tweaks\mods\ImmersiveVRHealing\`: `init.lua` lists every module and
   what it does.
-- **redscript** at `game\r6\scripts\ImmersiveHealing\`: `Heal.reds`, `Hold.reds`, `Settings.reds`.
+- **redscript** at `game\r6\scripts\ImmersiveVRHealing\`: `Heal.reds`, `Hold.reds`, `Settings.reds`.
 - **Requirements, as checked:** the three `.reds` files compile against the vanilla game scripts alone. The Lua needs
   Codeware only for the panel's game frame (`inkImage.SetNineSliceScale`; without it, a plain frame). Missing VR port
   functions are logged, and the mod keeps running without them.
@@ -60,7 +60,7 @@ The tools were written for the author's modding workspace and expect a few thing
   `%USERPROFILE%\Documents\cyberpunk-modding-tools\redscript-cli-0.5.32\`.
 - `tools\lint-lua.ps1`: checks the Lua for syntax errors (`-Warnings` for more), using the Lua language server from
   VS Code's Lua extension (`sumneko.lua`).
-- `tools\release.ps1 -Version <x.y.z>`: builds `dist\ImmersiveHealing-<x.y.z>.zip` from committed files, in the game
+- `tools\release.ps1 -Version <x.y.z>`: builds `dist\ImmersiveVRHealing-<x.y.z>.zip` from committed files, in the game
   folder layout, with the user guide (as `README.md`), `CHANGELOG.md` and the licence (as `LICENSE.txt`) inside the
   CET mod folder. Nothing else sits at the zip's root, so Vortex installs all of it. It refuses on a version that
   differs from `VERSION` in `init.lua` or from the user guide's title, on a version with no changelog entry, on
@@ -71,7 +71,7 @@ The tools were written for the author's modding workspace and expect a few thing
 1. Set the new version in `init.lua` (`local VERSION = '...'`) and in the user guide's title.
 2. Add a `## <version> (<date>)` entry at the top of `CHANGELOG.md`.
 3. Commit, then run `tools\release.ps1 -Version <version>`.
-4. Test the zip with Vortex. **Switch modlink off before the zip goes into Vortex** (`modlink off immersive-healing`,
+4. Test the zip with Vortex. **Switch modlink off before the zip goes into Vortex** (`modlink off immersive-vr-healing`,
    game closed): Vortex deploys as soon as a mod is installed or enabled, and with modlink's links still in place it
    deploys through them into this repository. On 2026-12-14 that left `.vortex_backup` copies and Vortex's own links in
    `game\` (cleaned up afterwards; git's files were unchanged). Then install, play one heal (the log's first line
@@ -82,14 +82,14 @@ The tools were written for the author's modding workspace and expect a few thing
 
 In the workspace, the game folder only links to this repository's `game\` folders:
 
-    C:\Modding\cp2077\modlink.cmd on immersive-healing
-    C:\Modding\cp2077\modlink.cmd off immersive-healing
+    C:\Modding\cp2077\modlink.cmd on immersive-vr-healing
+    C:\Modding\cp2077\modlink.cmd off immersive-vr-healing
     C:\Modding\cp2077\modlink.cmd status
 
 ## Logs
 
-`immersive-healing-live.log` beside `init.lua` is written line by line, so it survives a game crash (CET's own
-`scripting.log` can lose its last seconds). The previous launch's copy is `immersive-healing-live.prev.log`. Both are
+`immersive-vr-healing-live.log` beside `init.lua` is written line by line, so it survives a game crash (CET's own
+`scripting.log` can lose its last seconds). The previous launch's copy is `immersive-vr-healing-live.prev.log`. Both are
 git-ignored. **"Detailed log"** (Mod Settings > Troubleshooting) switches on the research logging: body and hand
 positions, the skeleton dump (which also switches on the VR port's bone capture), heal amounts and the refill samples.
 

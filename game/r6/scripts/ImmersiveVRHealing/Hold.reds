@@ -1,4 +1,4 @@
-// Immersive Healing: hold the REAL healing item in the hand (option C, 2026-12-06).
+// Immersive VR Healing: hold the REAL healing item in the hand (option C, 2026-12-06).
 //
 // Why: an item spawned with CET's exEntitySpawner draws in the scene's render plane while the first-person arms draw
 // in RPl_Weapon, so the hand showed through the item (user, 2026-12-06). The VR port holds its grenades and
@@ -20,12 +20,12 @@
 // UnequipAll if any item is in a hand slot (:565388), the combat-gadget charge that moves a WeaponLeft item to
 // WeaponRight (:572666). The test after this build checks those in game.
 
-module ImmersiveHealing
+module ImmersiveVRHealing
 
 // Put the equipped healing item into `slot` (a TweakDB name, e.g. "AttachmentSlots.WeaponLeft"), drawn with the
 // first-person arms. Returns what the game returned; the item appears in the slot a frame later.
 @addMethod(PlayerPuppet)
-public func IHHoldItem(slot: String) -> Bool {
+public func IVHHoldItem(slot: String) -> Bool {
   let data: ref<EquipmentSystemPlayerData> = EquipmentSystem.GetData(this);
   if !IsDefined(data) { return false; }
   let item: ItemID = data.GetActiveConsumable();
@@ -39,13 +39,13 @@ public func IHHoldItem(slot: String) -> Bool {
 
 // Take whatever is in `slot` back out; false = keep it in the inventory (not destroyed).
 @addMethod(PlayerPuppet)
-public func IHDropItem(slot: String) -> Bool {
+public func IVHDropItem(slot: String) -> Bool {
   return GameInstance.GetTransactionSystem(this.GetGame()).RemoveItemFromSlot(this, TDBID.Create(slot), false);
 }
 
 // The record name of what is in `slot`, or "" when it is empty (for the log, and to tell "attached" from "accepted").
 @addMethod(PlayerPuppet)
-public func IHItemInSlot(slot: String) -> String {
+public func IVHItemInSlot(slot: String) -> String {
   let obj: ref<ItemObject> = GameInstance.GetTransactionSystem(this.GetGame()).GetItemInSlot(this, TDBID.Create(slot));
   if !IsDefined(obj) { return ""; }
   return TDBID.ToStringDEBUG(ItemID.GetTDBID(obj.GetItemID()));

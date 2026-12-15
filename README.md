@@ -1,4 +1,4 @@
-﻿# Immersive Healing
+﻿# Immersive VR Healing
 
 Heal with your hands in Cyberpunk 2077 VR. Instead of pressing d-pad up, you take the healing item from your chest
 with your off hand and use it: inhale a MaxDoc at your mouth, jab a Bounce Back into your chest, or squeeze the Blood
@@ -36,17 +36,17 @@ A mod for the [Cyberpunk VR Port](https://github.com/dariulone/cyberpunk-vr-port
 
 ## Install
 
-Download `ImmersiveHealing-<version>.zip` from the
+Download `ImmersiveVRHealing-<version>.zip` from the
 [latest release](https://github.com/professorx417/cyberpunk-2077-immersive-vr-healing/releases/latest).
 
 **With Vortex:** close the game, drag the zip onto Vortex's Mods page (or use "Install From File") and enable it.
 To uninstall, remove it in Vortex.
 
 **By hand:** close the game, then copy the zip's `bin` and `r6` folders into your Cyberpunk 2077 folder, merging the
-folders. Nothing existing is replaced; the mod only adds its own `ImmersiveHealing` folders. To uninstall, delete
-`bin\x64\plugins\cyber_engine_tweaks\mods\ImmersiveHealing` and `r6\scripts\ImmersiveHealing`.
+folders. Nothing existing is replaced; the mod only adds its own `ImmersiveVRHealing` folders. To uninstall, delete
+`bin\x64\plugins\cyber_engine_tweaks\mods\ImmersiveVRHealing` and `r6\scripts\ImmersiveVRHealing`.
 
-Then start the game in VR. The game's settings now have an **Immersive Healing** page (with Mod Settings). The
+Then start the game in VR. The game's settings now have an **Immersive VR Healing** page (with Mod Settings). The
 version you're running is in the first line of the mod's log, and the [changelog](CHANGELOG.md) lists what changed.
 
 ## How to heal
@@ -76,8 +76,8 @@ report a problem.
 
 ## Reporting a problem
 
-Open an issue with both log files from `bin\x64\plugins\cyber_engine_tweaks\mods\ImmersiveHealing\`
-(`immersive-healing-live.log` and `immersive-healing-live.prev.log`; each game start replaces them, so copy them
+Open an issue with both log files from `bin\x64\plugins\cyber_engine_tweaks\mods\ImmersiveVRHealing\`
+(`immersive-vr-healing-live.log` and `immersive-vr-healing-live.prev.log`; each game start replaces them, so copy them
 first), what you did and what you expected, your VR port version, and whether you play left-handed.
 
 ## Building from source
@@ -95,7 +95,7 @@ zip is built.
 ## Licence
 
 MIT (see [LICENSE](LICENSE)), for the mod's own code and docs. One exception: the hand poses in
-`game\bin\x64\plugins\cyber_engine_tweaks\mods\ImmersiveHealing\modules\poses.lua` are values sampled from Cyberpunk
+`game\bin\x64\plugins\cyber_engine_tweaks\mods\ImmersiveVRHealing\modules\poses.lua` are values sampled from Cyberpunk
 2077's own heal animations. They belong to CD Projekt RED and are not covered by the MIT licence.
 
 Not affiliated with CD Projekt RED.

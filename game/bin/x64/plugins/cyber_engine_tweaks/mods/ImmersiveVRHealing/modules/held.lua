@@ -1,6 +1,6 @@
 -- OPTION C (2026-12-06): the REAL healing item in the off hand, drawn with the arms. THE "SLOT" WAY.
 --
--- r6\scripts\ImmersiveHealing\Hold.reds puts the equipped healing item itself into an attachment slot on the off hand
+-- r6\scripts\ImmersiveVRHealing\Hold.reds puts the equipped healing item itself into an attachment slot on the off hand
 -- (the hand slot first; see "WHICH SLOT" below) with
 -- the TransactionSystem's AddItemToSlot and ERenderingPlane.RPl_Weapon, as the VR port holds its grenades. Why: the
 -- spawned copy (modules\item.lua, the "spawn" way) drew in the scene plane, so the hand showed through it.
@@ -98,15 +98,15 @@ function H.show(player, kind, itemName, off)
     local slotName, slot, skipped = nil, nil, {}
     for _, name in ipairs(SLOTS[off] or SLOTS[0]) do
         local try = 'AttachmentSlots.' .. name
-        local occupant = call(player, 'IHItemInSlot', try)
+        local occupant = call(player, 'IVHItemInSlot', try)
         if occupant == nil then
-            Log.once('held-noreds', 'held', 'Hold.reds not found (IHItemInSlot): not compiled or not linked')
+            Log.once('held-noreds', 'held', 'Hold.reds not found (IVHItemInSlot): not compiled or not linked')
             return
         end
         if occupant ~= '' then
             skipped[#skipped + 1] = name .. ' holds ' .. occupant
         else
-            local ok, err = call(player, 'IHHoldItem', try)
+            local ok, err = call(player, 'IVHHoldItem', try)
             Log.info('held', 'AddItemToSlot(%s, %s) for the %s returned %s%s', itemName, try, kind, tostring(ok),
                 err and (' (' .. tostring(err) .. ')') or '')
             if ok == true then
@@ -133,7 +133,7 @@ end
 function H.hide(why)
     if not s.kind then return end
     local player = Game.GetPlayer()
-    local ok = player and call(player, 'IHDropItem', s.slot)
+    local ok = player and call(player, 'IVHDropItem', s.slot)
     Log.info('held', 'the %s is put away (%s): RemoveItemFromSlot returned %s', s.kind, why or '-', tostring(ok))
     forget()
 end
@@ -146,7 +146,7 @@ function H.update(player, delta)
     if not obj then
         if s.present then
             Log.info('held', 'THE %s LEFT THE SLOT while held: the game took it out (now in %s: "%s")', s.kind, s.slot,
-                tostring(call(player, 'IHItemInSlot', s.slot)))
+                tostring(call(player, 'IVHItemInSlot', s.slot)))
             forget()
             return
         end

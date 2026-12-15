@@ -8,7 +8,7 @@
 $ErrorActionPreference = 'Stop'
 $GameDir = (Get-Content -LiteralPath (Join-Path $PSScriptRoot '..\..\workspace.json') -Raw | ConvertFrom-Json).gameDir
 $LintCli = Join-Path $env:USERPROFILE 'Documents\cyberpunk-modding-tools\redscript-cli-0.5.32\redscript-cli.exe'
-$Ours = Join-Path $PSScriptRoot '..\game\r6\scripts\ImmersiveHealing' | Resolve-Path | ForEach-Object Path
+$Ours = Join-Path $PSScriptRoot '..\game\r6\scripts\ImmersiveVRHealing' | Resolve-Path | ForEach-Object Path
 $OurName = Split-Path -Leaf $Ours
 
 $lintArgs = @('lint')

@@ -1,17 +1,17 @@
-// THE SETTINGS (Mod Settings > Immersive Healing), 2026-12-06. vr-world-ui's pattern (its Settings.reds): one
+// THE SETTINGS (Mod Settings > Immersive VR Healing), 2026-12-06. vr-world-ui's pattern (its Settings.reds): one
 // ScriptableService class; with Mod Settings installed it shows these fields in its menu and fills in the player's
-// choices (saved in Mod Settings' user.ini under [ImmersiveHealing.ImmersiveHealingSettings], so the class and field
+// choices (saved in Mod Settings' user.ini under [ImmersiveVRHealing.ImmersiveVRHealingSettings], so the class and field
 // names must not change); without it, the defaults below apply. Changes apply as soon as the game is unpaused.
 //
 // The CET side reads the fields every half second (modules\settings.lua) through
-// GameInstance.GetScriptableServiceContainer().GetService(n"ImmersiveHealing.ImmersiveHealingSettings").
+// GameInstance.GetScriptableServiceContainer().GetService(n"ImmersiveVRHealing.ImmersiveVRHealingSettings").
 // Distances are in centimetres here (the menu's units) and turned into metres there. Steps are coarse on purpose:
 // menu sliders are fiddly in VR.
-module ImmersiveHealing
+module ImmersiveVRHealing
 
-public class ImmersiveHealingSettings extends ScriptableService {
+public class ImmersiveVRHealingSettings extends ScriptableService {
   // ---- Feel
-  @runtimeProperty("ModSettings.mod", "Immersive Healing")
+  @runtimeProperty("ModSettings.mod", "Immersive VR Healing")
   @runtimeProperty("ModSettings.category", "Feel")
   @runtimeProperty("ModSettings.category.order", "0")
   @runtimeProperty("ModSettings.order", "10")
@@ -20,7 +20,7 @@ public class ImmersiveHealingSettings extends ScriptableService {
   public let buzzOn: Bool = true;
 
   // Read by Heal.reds (DefaultTransition.CheckActiveConsumable), not by the CET side alone: off = d-pad up no longer heals.
-  @runtimeProperty("ModSettings.mod", "Immersive Healing")
+  @runtimeProperty("ModSettings.mod", "Immersive VR Healing")
   @runtimeProperty("ModSettings.category", "Feel")
   @runtimeProperty("ModSettings.category.order", "0")
   @runtimeProperty("ModSettings.order", "20")
@@ -29,7 +29,7 @@ public class ImmersiveHealingSettings extends ScriptableService {
   public let dpadHeals: Bool = true;
 
   // ---- Where you grab and use
-  @runtimeProperty("ModSettings.mod", "Immersive Healing")
+  @runtimeProperty("ModSettings.mod", "Immersive VR Healing")
   @runtimeProperty("ModSettings.category", "Where you grab and use")
   @runtimeProperty("ModSettings.category.order", "1")
   @runtimeProperty("ModSettings.order", "10")
@@ -40,7 +40,7 @@ public class ImmersiveHealingSettings extends ScriptableService {
   @runtimeProperty("ModSettings.step", "1")
   public let chestReach: Float = 12.0;
 
-  @runtimeProperty("ModSettings.mod", "Immersive Healing")
+  @runtimeProperty("ModSettings.mod", "Immersive VR Healing")
   @runtimeProperty("ModSettings.category", "Where you grab and use")
   @runtimeProperty("ModSettings.category.order", "1")
   @runtimeProperty("ModSettings.order", "20")
@@ -51,7 +51,7 @@ public class ImmersiveHealingSettings extends ScriptableService {
   @runtimeProperty("ModSettings.step", "1")
   public let chestForward: Float = 0.0;
 
-  @runtimeProperty("ModSettings.mod", "Immersive Healing")
+  @runtimeProperty("ModSettings.mod", "Immersive VR Healing")
   @runtimeProperty("ModSettings.category", "Where you grab and use")
   @runtimeProperty("ModSettings.category.order", "1")
   @runtimeProperty("ModSettings.order", "30")
@@ -62,7 +62,7 @@ public class ImmersiveHealingSettings extends ScriptableService {
   @runtimeProperty("ModSettings.step", "1")
   public let chestUp: Float = 0.0;
 
-  @runtimeProperty("ModSettings.mod", "Immersive Healing")
+  @runtimeProperty("ModSettings.mod", "Immersive VR Healing")
   @runtimeProperty("ModSettings.category", "Where you grab and use")
   @runtimeProperty("ModSettings.category.order", "1")
   @runtimeProperty("ModSettings.order", "40")
@@ -73,7 +73,7 @@ public class ImmersiveHealingSettings extends ScriptableService {
   @runtimeProperty("ModSettings.step", "1")
   public let mouthReach: Float = 17.0;
 
-  @runtimeProperty("ModSettings.mod", "Immersive Healing")
+  @runtimeProperty("ModSettings.mod", "Immersive VR Healing")
   @runtimeProperty("ModSettings.category", "Where you grab and use")
   @runtimeProperty("ModSettings.category.order", "1")
   @runtimeProperty("ModSettings.order", "50")
@@ -85,7 +85,7 @@ public class ImmersiveHealingSettings extends ScriptableService {
   public let pullAway: Float = 20.0;
 
   // ---- The panel
-  @runtimeProperty("ModSettings.mod", "Immersive Healing")
+  @runtimeProperty("ModSettings.mod", "Immersive VR Healing")
   @runtimeProperty("ModSettings.category", "Panel")
   @runtimeProperty("ModSettings.category.order", "2")
   @runtimeProperty("ModSettings.order", "10")
@@ -93,7 +93,7 @@ public class ImmersiveHealingSettings extends ScriptableService {
   @runtimeProperty("ModSettings.description", "While a healing item is out: its name, charges, the time to the next charge, how much it heals and the next step.")
   public let panelOn: Bool = true;
 
-  @runtimeProperty("ModSettings.mod", "Immersive Healing")
+  @runtimeProperty("ModSettings.mod", "Immersive VR Healing")
   @runtimeProperty("ModSettings.category", "Panel")
   @runtimeProperty("ModSettings.category.order", "2")
   @runtimeProperty("ModSettings.order", "20")
@@ -105,7 +105,7 @@ public class ImmersiveHealingSettings extends ScriptableService {
   @runtimeProperty("ModSettings.dependency", "panelOn")
   public let handScale: Float = 0.5;
 
-  @runtimeProperty("ModSettings.mod", "Immersive Healing")
+  @runtimeProperty("ModSettings.mod", "Immersive VR Healing")
   @runtimeProperty("ModSettings.category", "Panel")
   @runtimeProperty("ModSettings.category.order", "2")
   @runtimeProperty("ModSettings.order", "30")
@@ -114,7 +114,7 @@ public class ImmersiveHealingSettings extends ScriptableService {
   @runtimeProperty("ModSettings.dependency", "panelOn")
   public let handInside: Bool = true;
 
-  @runtimeProperty("ModSettings.mod", "Immersive Healing")
+  @runtimeProperty("ModSettings.mod", "Immersive VR Healing")
   @runtimeProperty("ModSettings.category", "Panel")
   @runtimeProperty("ModSettings.category.order", "2")
   @runtimeProperty("ModSettings.order", "40")
@@ -126,7 +126,7 @@ public class ImmersiveHealingSettings extends ScriptableService {
   @runtimeProperty("ModSettings.dependency", "panelOn")
   public let handGap: Float = 12.0;
 
-  @runtimeProperty("ModSettings.mod", "Immersive Healing")
+  @runtimeProperty("ModSettings.mod", "Immersive VR Healing")
   @runtimeProperty("ModSettings.category", "Panel")
   @runtimeProperty("ModSettings.category.order", "2")
   @runtimeProperty("ModSettings.order", "50")
@@ -138,7 +138,7 @@ public class ImmersiveHealingSettings extends ScriptableService {
   @runtimeProperty("ModSettings.dependency", "panelOn")
   public let pumpScale: Float = 0.7;
 
-  @runtimeProperty("ModSettings.mod", "Immersive Healing")
+  @runtimeProperty("ModSettings.mod", "Immersive VR Healing")
   @runtimeProperty("ModSettings.category", "Panel")
   @runtimeProperty("ModSettings.category.order", "2")
   @runtimeProperty("ModSettings.order", "60")
@@ -150,7 +150,7 @@ public class ImmersiveHealingSettings extends ScriptableService {
   @runtimeProperty("ModSettings.dependency", "panelOn")
   public let pumpAhead: Float = 35.0;
 
-  @runtimeProperty("ModSettings.mod", "Immersive Healing")
+  @runtimeProperty("ModSettings.mod", "Immersive VR Healing")
   @runtimeProperty("ModSettings.category", "Panel")
   @runtimeProperty("ModSettings.category.order", "2")
   @runtimeProperty("ModSettings.order", "70")
@@ -167,39 +167,39 @@ public class ImmersiveHealingSettings extends ScriptableService {
   // grabs, primes, heals, failures, charges, the panel). On: also the research measurements (hand and body
   // positions, every bone on a still grip, heal amounts sampled over time); it also switches on the VR port's bone
   // capture (SetVRDiagCapture) if it is off.
-  @runtimeProperty("ModSettings.mod", "Immersive Healing")
+  @runtimeProperty("ModSettings.mod", "Immersive VR Healing")
   @runtimeProperty("ModSettings.category", "Troubleshooting")
   @runtimeProperty("ModSettings.category.order", "3")
   @runtimeProperty("ModSettings.order", "10")
   @runtimeProperty("ModSettings.displayName", "Detailed log")
-  @runtimeProperty("ModSettings.description", "Writes much more to immersive-healing-live.log (hand positions, heal measurements). Leave off unless asked for it in a bug report.")
+  @runtimeProperty("ModSettings.description", "Writes much more to immersive-vr-healing-live.log (hand positions, heal measurements). Leave off unless asked for it in a bug report.")
   public let detailedLog: Bool = false;
 
   private cb func OnInitialize() {
-    ImmersiveHealingRegisterSettings(this);
+    ImmersiveVRHealingRegisterSettings(this);
   }
 
   private cb func OnUninitialize() {
-    ImmersiveHealingUnregisterSettings(this);
+    ImmersiveVRHealingUnregisterSettings(this);
   }
 }
 
 // Only these touch Mod Settings, so only they depend on it (vr-world-ui's Settings.reds, after jackhumbert's
 // pattern): without Mod Settings they do nothing and the defaults above apply.
 @if(ModuleExists("ModSettingsModule"))
-public func ImmersiveHealingRegisterSettings(s: ref<IScriptable>) {
+public func ImmersiveVRHealingRegisterSettings(s: ref<IScriptable>) {
   ModSettings.RegisterListenerToClass(s);
   ModSettings.RegisterListenerToModifications(s);
 }
 
 @if(!ModuleExists("ModSettingsModule"))
-public func ImmersiveHealingRegisterSettings(s: ref<IScriptable>) {}
+public func ImmersiveVRHealingRegisterSettings(s: ref<IScriptable>) {}
 
 @if(ModuleExists("ModSettingsModule"))
-public func ImmersiveHealingUnregisterSettings(s: ref<IScriptable>) {
+public func ImmersiveVRHealingUnregisterSettings(s: ref<IScriptable>) {
   ModSettings.UnregisterListenerToModifications(s);
   ModSettings.UnregisterListenerToClass(s);
 }
 
 @if(!ModuleExists("ModSettingsModule"))
-public func ImmersiveHealingUnregisterSettings(s: ref<IScriptable>) {}
+public func ImmersiveVRHealingUnregisterSettings(s: ref<IScriptable>) {}

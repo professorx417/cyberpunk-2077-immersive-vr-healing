@@ -1,4 +1,4 @@
-# Builds the playtest zip: dist\ImmersiveHealing-<version>.zip (after Samurai Tablet's tools\release.ps1).
+# Builds the playtest zip: dist\ImmersiveVRHealing-<version>.zip (after Samurai Tablet's tools\release.ps1).
 #
 #   powershell -ExecutionPolicy Bypass -File tools\release.ps1 -Version 0.1.0
 #
@@ -13,7 +13,7 @@
 #
 # It refuses (and writes nothing) when:
 #   * -Version differs from VERSION in init.lua (the version the mod logs), from the user guide's title
-#     ("# Immersive Healing <version>"), or has no "## <version>" entry in CHANGELOG.md;
+#     ("# Immersive VR Healing <version>"), or has no "## <version>" entry in CHANGELOG.md;
 #   * the shipped folders or the docs have uncommitted changes: the zip would not match git;
 #   * a runtime file is tracked under a shipped folder (*.log, db.sqlite3, *-status.json);
 #   * the redscript or Lua check fails.
@@ -26,17 +26,17 @@ Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
 
 $RepoDir = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $Shipped = @(
-    'game/bin/x64/plugins/cyber_engine_tweaks/mods/ImmersiveHealing',
-    'game/r6/scripts/ImmersiveHealing'
+    'game/bin/x64/plugins/cyber_engine_tweaks/mods/ImmersiveVRHealing',
+    'game/r6/scripts/ImmersiveVRHealing'
 )
-$CetEntry = 'bin/x64/plugins/cyber_engine_tweaks/mods/ImmersiveHealing'
+$CetEntry = 'bin/x64/plugins/cyber_engine_tweaks/mods/ImmersiveVRHealing'
 $Docs = [ordered]@{                     # repository file -> path in the zip
     'docs/USER-GUIDE.md' = "$CetEntry/README.md"
     'CHANGELOG.md'       = "$CetEntry/CHANGELOG.md"
     'LICENSE'            = "$CetEntry/LICENSE.txt"
 }
 $Guide = 'docs/USER-GUIDE.md'
-$InitLua = 'game/bin/x64/plugins/cyber_engine_tweaks/mods/ImmersiveHealing/init.lua'
+$InitLua = 'game/bin/x64/plugins/cyber_engine_tweaks/mods/ImmersiveVRHealing/init.lua'
 $Forbidden = '^(db\.sqlite3|.*\.log|.*-status\.json)$'
 
 Push-Location $RepoDir
@@ -47,7 +47,7 @@ try {
     $modVersion = $m.Matches[0].Groups[1].Value
     if ($modVersion -ne $Version) { throw "-Version $Version differs from init.lua's VERSION '$modVersion'" }
     $title = Get-Content -LiteralPath $Guide -TotalCount 1
-    if ($title -ne "# Immersive Healing $Version") { throw "$Guide's title is '$title', expected '# Immersive Healing $Version'" }
+    if ($title -ne "# Immersive VR Healing $Version") { throw "$Guide's title is '$title', expected '# Immersive VR Healing $Version'" }
     if (-not (Select-String -LiteralPath 'CHANGELOG.md' -Pattern ("^## " + [regex]::Escape($Version) + "( |$)") -Quiet)) {
         throw "CHANGELOG.md has no '## $Version' entry"
     }
@@ -70,7 +70,7 @@ try {
     Write-Host '== Zip'
     $dist = Join-Path $RepoDir 'dist'
     New-Item -ItemType Directory -Force $dist | Out-Null
-    $zipPath = Join-Path $dist "ImmersiveHealing-$Version.zip"
+    $zipPath = Join-Path $dist "ImmersiveVRHealing-$Version.zip"
     if (Test-Path -LiteralPath $zipPath) { Remove-Item -LiteralPath $zipPath -Force }
 
     # source (repository path) -> entry (path in the zip, "/" separators as the zip format expects)

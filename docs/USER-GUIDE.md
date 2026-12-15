@@ -1,4 +1,4 @@
-# Immersive Healing 0.2.0
+# Immersive VR Healing 0.2.0
 
 Heal with your hands in Cyberpunk 2077 VR. Instead of pressing d-pad up, you take the healing item from your chest
 with your off hand (the hand that doesn't hold your gun) and use it: inhale a MaxDoc at your mouth, jab a Bounce
@@ -12,7 +12,7 @@ Thank you for trying it. Please report what feels wrong, not only what breaks.
 - **Cyberpunk VR Port 0.2.7 or later** (tested on 0.3.0 with game 2.51, and on 0.2.8 with game 2.5).
 - **Cyber Engine Tweaks**, **redscript**, **RED4ext** and **Codeware**. Without Codeware the panel loses the
   game's own frame and gets a plain one.
-- **Mod Settings** (recommended). It adds the Immersive Healing page to the game's settings, where everything
+- **Mod Settings** (recommended). It adds the Immersive VR Healing page to the game's settings, where everything
   below is adjusted. Without it the mod works with the default values, but nothing can be changed, including
   switching the d-pad heal off.
 
@@ -25,14 +25,14 @@ Start the game in VR.
 1. Close the game.
 2. Open the zip. It contains a `bin` folder and an `r6` folder.
 3. Copy `bin` and `r6` into your Cyberpunk 2077 folder (the one that already has `bin` and `r6`), merging the
-   folders. Nothing existing is replaced; the mod only adds its own `ImmersiveHealing` folders.
+   folders. Nothing existing is replaced; the mod only adds its own `ImmersiveVRHealing` folders.
 4. Start the game in VR.
 
 This guide, the changelog and the licence are in the mod's folder,
-`bin\x64\plugins\cyber_engine_tweaks\mods\ImmersiveHealing\`.
+`bin\x64\plugins\cyber_engine_tweaks\mods\ImmersiveVRHealing\`.
 
-To check it loaded: the game's settings should have an **Immersive Healing** page (with Mod Settings), and the file
-`bin\x64\plugins\cyber_engine_tweaks\mods\ImmersiveHealing\immersive-healing-live.log` appears once you're in game.
+To check it loaded: the game's settings should have an **Immersive VR Healing** page (with Mod Settings), and the file
+`bin\x64\plugins\cyber_engine_tweaks\mods\ImmersiveVRHealing\immersive-vr-healing-live.log` appears once you're in game.
 
 ## How to heal
 
@@ -72,7 +72,7 @@ and Bounce Back it floats beside your hand; for the Blood Pump, in front of your
   selected still heals at once (the port's quick heal).
 - The d-pad heal still works unless you switch it off (below).
 
-## Settings (Mod Settings > Immersive Healing)
+## Settings (Mod Settings > Immersive VR Healing)
 
 | Setting | Default | What it does |
 |---|---|---|
@@ -116,8 +116,8 @@ Changes apply as soon as the game is unpaused.
 ## Reporting a problem
 
 Please send:
-1. **Both log files** from `bin\x64\plugins\cyber_engine_tweaks\mods\ImmersiveHealing\`:
-   `immersive-healing-live.log` (this game session) and `immersive-healing-live.prev.log` (the one before). Each
+1. **Both log files** from `bin\x64\plugins\cyber_engine_tweaks\mods\ImmersiveVRHealing\`:
+   `immersive-vr-healing-live.log` (this game session) and `immersive-vr-healing-live.prev.log` (the one before). Each
    game start replaces them, so copy them before starting the game again.
 2. Which item you had, what you did, and what you expected.
 3. Your VR port version, and whether you play left-handed.
@@ -127,8 +127,8 @@ Please send:
 **With Vortex:** remove the mod in Vortex.
 
 **By hand:** delete these two folders from your Cyberpunk 2077 folder:
-- `bin\x64\plugins\cyber_engine_tweaks\mods\ImmersiveHealing`
-- `r6\scripts\ImmersiveHealing`
+- `bin\x64\plugins\cyber_engine_tweaks\mods\ImmersiveVRHealing`
+- `r6\scripts\ImmersiveVRHealing`
 
 The mod writes its log files into its own folder while you play, so after removing it with Vortex that folder may
 stay behind with only the logs in it. It's safe to delete.

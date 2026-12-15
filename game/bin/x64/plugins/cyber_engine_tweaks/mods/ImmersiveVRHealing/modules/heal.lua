@@ -1,7 +1,7 @@
--- Real healing (step 1, 2026-12-06). The CET side of r6\scripts\ImmersiveHealing\Heal.reds:
---   * heal()  heals with the equipped item. ROUTE B since 2026-12-06: PlayerPuppet.IHHealDirect runs the item's
+-- Real healing (step 1, 2026-12-06). The CET side of r6\scripts\ImmersiveVRHealing\Heal.reds:
+--   * heal()  heals with the equipped item. ROUTE B since 2026-12-06: PlayerPuppet.IVHHealDirect runs the item's
 --             own heal action with no animation, the game's UseConsumableEffector way. (Route A,
---             IHRequestHeal, sent the d-pad's request and showed the game's heal animation on the VR arm.)
+--             IVHRequestHeal, sent the d-pad's request and showed the game's heal animation on the VR arm.)
 --   * update() logs the redscript side's counters, since redscript can't log to a file: heals this mod requested,
 --     heal requests held back after a weapon-wheel switch (the wheel's switch no longer heals), and d-pad heals
 --     blocked by the "D-pad heals" setting.
@@ -25,7 +25,7 @@ function H.heal(player, what)
     if Settings.get().detailedLog then
         pcall(Amount.before, player, what)   -- research: health before, then sampled after (heal_amount.lua)
     end
-    local ok, err = call(player, 'IHHealDirect')
+    local ok, err = call(player, 'IVHHealDirect')
     if ok == true then
         Log.info('heal', 'HEALED (%s): the item\'s own heal action ran (route B, no animation)', what)
         return true
@@ -39,21 +39,21 @@ function H.heal(player, what)
 end
 
 function H.update(player)
-    local skips = call(player, 'IHWheelSkips')
-    local own = call(player, 'IHOwnHeals')
+    local skips = call(player, 'IVHWheelSkips')
+    local own = call(player, 'IVHOwnHeals')
     if skips == nil then
-        Log.once('heal-reds-missing', 'heal', 'redscript side not found (IHWheelSkips): Heal.reds not compiled or not linked')
+        Log.once('heal-reds-missing', 'heal', 'redscript side not found (IVHWheelSkips): Heal.reds not compiled or not linked')
         return
     end
     -- -1 = the equipment data wasn't there yet (right after a load); counting starts from the first real value.
     if seen.skips ~= nil and seen.skips >= 0 and skips > seen.skips then
         Log.info('heal', 'WEAPON WHEEL SWITCH: its heal request was held back (%d so far), heal button now %s',
-            skips, tostring(call(player, 'IHLastSkipped')))
+            skips, tostring(call(player, 'IVHLastSkipped')))
     end
     if seen.own ~= nil and seen.own >= 0 and own and own > seen.own then
         Log.info('heal', 'own heal requests so far: %d', own)
     end
-    local dpad = call(player, 'IHDpadBlocked')
+    local dpad = call(player, 'IVHDpadBlocked')
     if seen.dpad ~= nil and seen.dpad >= 0 and dpad and dpad > seen.dpad then
         Log.info('heal', 'D-PAD HEAL BLOCKED by the "D-pad heals" setting (%d so far)', dpad)
     end

@@ -15,8 +15,8 @@ $ext = Get-ChildItem "$env:USERPROFILE\.vscode\extensions" -Directory -Filter 's
 if (-not $ext) { Write-Error 'The VS Code Lua extension (sumneko.lua) is not installed: no Lua checker.' }
 $luals = Join-Path $ext.FullName 'server\bin\lua-language-server.exe'
 
-$mod = Join-Path $PSScriptRoot '..\game\bin\x64\plugins\cyber_engine_tweaks\mods\ImmersiveHealing' | Resolve-Path
-$work = Join-Path $env:TEMP 'immersive-healing-luals'
+$mod = Join-Path $PSScriptRoot '..\game\bin\x64\plugins\cyber_engine_tweaks\mods\ImmersiveVRHealing' | Resolve-Path
+$work = Join-Path $env:TEMP 'immersive-vr-healing-luals'
 New-Item -ItemType Directory -Force $work | Out-Null
 $config = Join-Path $work 'config.json'
 '{ "runtime.version": "LuaJIT", "diagnostics.disable": ["undefined-global", "lowercase-global"] }' |

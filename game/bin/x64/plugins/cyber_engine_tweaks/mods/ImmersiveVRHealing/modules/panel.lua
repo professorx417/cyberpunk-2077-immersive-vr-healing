@@ -42,7 +42,7 @@ local P = {}
 local FONT = 'base\\gameplay\\gui\\fonts\\raj\\raj.inkfontfamily'
 local ATLAS = 'base\\gameplay\\gui\\common\\shapes\\atlas_shapes_sync.inkatlas'
 local ICONS = 'base\\gameplay\\gui\\common\\input\\icons_durango.inkatlas'
-local LAYER_NAME = 'ImmersiveHealing_layer'
+local LAYER_NAME = 'ImmersiveVRHealing_layer'
 
 local W, H = 540, 196          -- panel size, HUD canvas units, before SCALE (was 270 before the two columns)
 local RIGHT_W = 200            -- the right column's width (charges)
@@ -198,7 +198,7 @@ local function build()
     layer:Reparent(window, -1)
 
     local root = inkCanvas.new()
-    root:SetName(CName.new('ImmersiveHealing_panel'))
+    root:SetName(CName.new('ImmersiveVRHealing_panel'))
     root:SetAnchor(inkEAnchor.TopLeft)
     root:SetSize(v2(W, H))
     root:SetScale(v2(SCALE, SCALE))
