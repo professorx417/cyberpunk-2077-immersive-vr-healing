@@ -71,7 +71,12 @@ The tools were written for the author's modding workspace and expect a few thing
 1. Set the new version in `init.lua` (`local VERSION = '...'`) and in the user guide's title.
 2. Add a `## <version> (<date>)` entry at the top of `CHANGELOG.md`.
 3. Commit, then run `tools\release.ps1 -Version <version>`.
-4. Test the zip with Vortex: `modlink off immersive-healing` first, so Vortex doesn't deploy into the linked folders.
+4. Test the zip with Vortex. **Switch modlink off before the zip goes into Vortex** (`modlink off immersive-healing`,
+   game closed): Vortex deploys as soon as a mod is installed or enabled, and with modlink's links still in place it
+   deploys through them into this repository. On 2026-12-14 that left `.vortex_backup` copies and Vortex's own links in
+   `game\` (cleaned up afterwards; git's files were unchanged). Then install, play one heal (the log's first line
+   names the version), remove it in Vortex, and check the game folder: the mod's folders may stay behind with only the
+   logs, `db.sqlite3` and Vortex's `__folder_managed_by_vortex` markers. Delete those, then `modlink on`.
 5. Tag the commit `v<version>` and push.
 - `tools\glbanim.ps1`: reads bone poses out of an animation exported with WolvenKit (used to build `poses.lua`).
 
