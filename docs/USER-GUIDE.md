@@ -18,8 +18,8 @@ Thank you for trying it. Please report what feels wrong, not only what breaks.
 
 ## Install
 
-**With Vortex:** close the game, drag the zip onto Vortex's Mods page (or use "Install From File"), then enable
-and deploy it. Start the game in VR.
+**With Vortex:** close the game, drag the zip onto Vortex's Mods page (or use "Install From File") and enable it.
+Start the game in VR.
 
 **By hand:**
 1. Close the game.
@@ -124,7 +124,7 @@ Please send:
 
 ## Uninstall
 
-**With Vortex:** disable or remove the mod and deploy.
+**With Vortex:** remove the mod in Vortex.
 
 **By hand:** delete these two folders from your Cyberpunk 2077 folder:
 - `bin\x64\plugins\cyber_engine_tweaks\mods\ImmersiveHealing`

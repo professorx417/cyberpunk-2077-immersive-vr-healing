@@ -36,8 +36,11 @@ A mod for the [Cyberpunk VR Port](https://github.com/dariulone/cyberpunk-vr-port
 
 ## Install
 
-**With Vortex:** drag the zip onto Vortex's Mods page (or use "Install From File"), then enable and deploy it. To
-uninstall, disable or remove it and deploy.
+Download `ImmersiveHealing-<version>.zip` from the
+[latest release](https://github.com/professorx417/cyberpunk-2077-immersive-vr-healing/releases/latest).
+
+**With Vortex:** close the game, drag the zip onto Vortex's Mods page (or use "Install From File") and enable it.
+To uninstall, remove it in Vortex.
 
 **By hand:** close the game, then copy the zip's `bin` and `r6` folders into your Cyberpunk 2077 folder, merging the
 folders. Nothing existing is replaced; the mod only adds its own `ImmersiveHealing` folders. To uninstall, delete
