@@ -7,6 +7,11 @@ what to do next.
 
 A mod for the [Cyberpunk VR Port](https://github.com/dariulone/cyberpunk-vr-port). It does nothing outside VR.
 
+**With VR port 0.3.1 or later:** the port now has its own built-in healing, based on this mod, where you grab behind
+your left shoulder. The two work side by side: grab at your chest for this mod, behind your shoulder for the port's.
+This mod adds what the built-in one doesn't: the chest grab, left-handed play, the panel with your charges, a settings
+page, the d-pad heal switch, and weapon-wheel switches that don't use a charge.
+
 **Video:** [see it in action](https://youtu.be/-iYjSx2MvDs). **Nexus Mods:**
 [Immersive VR Healing](https://www.nexusmods.com/cyberpunk2077/mods/41381).
 
@@ -28,7 +33,7 @@ A mod for the [Cyberpunk VR Port](https://github.com/dariulone/cyberpunk-vr-port
 ## Requirements
 
 - Cyberpunk 2077 (tested on 2.51)
-- [Cyberpunk VR Port](https://github.com/dariulone/cyberpunk-vr-port) 0.2.7 or later (tested on 0.3.0)
+- [Cyberpunk VR Port](https://github.com/dariulone/cyberpunk-vr-port) 0.2.7 or later (tested on 0.3.0 and 0.3.1.5)
 - [Cyber Engine Tweaks](https://www.nexusmods.com/cyberpunk2077/mods/107)
 - [redscript](https://www.nexusmods.com/cyberpunk2077/mods/1511)
 - [RED4ext](https://www.nexusmods.com/cyberpunk2077/mods/2380)

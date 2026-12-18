@@ -2,8 +2,11 @@
 -- number below is a frame of those animations, nothing is hand-made. What is ours is only which frame each part
 -- comes from.
 --
--- Source: base\animations\items\player\consumable\pma_consumables.anims (male body; the female pwa_ file has the
--- same clips, not sampled yet), exported with the WolvenKit CLI:
+-- Source: base\animations\items\player\consumable\pma_consumables.anims (male body), exported with the WolvenKit CLI.
+-- FEMALE V uses the same numbers (checked 2026-12-16): pwa_consumables.anims sampled the same way at the same moments
+-- (on player_woman_skeleton.rig) differs in 5 of the 110 values, by at most 0.0012 (about 0.2 degrees), with the
+-- item's place in the hand identical, and the hand bones' lengths are the same on both rigs. Dumps kept in
+-- C:\wkr\ihanims (poses-pma.txt, poses-pwa.txt). Export:
 --   WolvenKit.CLI.exe export <pma_consumables.anims> -o <out> -gp "<game folder>"   (writes a .glb on
 --   player_man_skeleton.rig), read with tools\glbanim.ps1:
 --     glbanim.ps1 <glb> pose <clip> <seconds> "^(LeftHand(Thumb|Index|Middle|Ring|Pinky)\d|LeftInHand\w+|WeaponLeft)$"

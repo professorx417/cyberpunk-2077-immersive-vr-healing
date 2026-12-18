@@ -22,7 +22,7 @@ Nexus mods (add them by name in the requirements editor):
 - Mod Settings (mods/4885). Note: "Optional, recommended: the settings page. Without it the defaults are used."
 
 Off-site requirement: Cyberpunk VR Port, https://github.com/dariulone/cyberpunk-vr-port. Note: "0.2.7 or later; tested on
-0.3.0."
+0.3.0 and 0.3.1.5."
 
 ## Description
 
@@ -32,6 +32,8 @@ Off-site requirement: Cyberpunk VR Port, https://github.com/dariulone/cyberpunk-
 Heal with your hands in Cyberpunk 2077 VR. Instead of pressing d-pad up, you take the healing item from your chest with your off hand and use it: inhale a MaxDoc at your mouth, jab a Bounce Back into your chest, or squeeze the Blood Pump. Your controller buzzes at each step, and a small panel in the game's own style shows the item, its charges and what to do next.
 
 A mod for the [url=https://github.com/dariulone/cyberpunk-vr-port]Cyberpunk VR Port[/url]. It does nothing outside VR.
+
+[b]With VR port 0.3.1 or later:[/b] the port now has its own built-in healing, based on this mod, where you grab behind your left shoulder. The two work side by side: grab at your chest for this mod, behind your shoulder for the port's. This mod adds what the built-in one doesn't: the chest grab, left-handed play, the panel with your charges, a settings page, the d-pad heal switch, and weapon-wheel switches that don't use a charge.
 
 [youtube]-iYjSx2MvDs[/youtube]
 
